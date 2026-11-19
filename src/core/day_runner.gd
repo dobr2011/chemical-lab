@@ -243,105 +243,17 @@ func use_autodoser() -> bool:
 	return true
 
 
-# --- Прогон (реактор/автоклав) ---
+## Прогон: делегация в DayRunMachine (см. day_run_machine.gd).
 func start_run(product_id: String) -> Dictionary:
-	if is_day_over():
-		return {"ok": false, "error": "day_over"}
-	if not batch.is_empty():
-		return {"ok": false, "error": "batch_pending"}
-	if not pending_run.is_empty():
-		return {"ok": false, "error": "run_in_progress"}
-	if flask.is_empty():
-		return {"ok": false, "error": "flask_empty"}
-	var product: Dictionary = products.get(product_id, {})
-	if product.is_empty():
-		return {"ok": false, "error": "no_product"}
-	var chain := OrderEvaluator.vessel_chain(product)
-	var vessel := String(chain[0])
-	if vessel == "microreactor" and reactor_locked():
-		return {"ok": false, "error": "maintenance"}
-	var forbidden := _forbidden_for(product_id)
-	if forbidden != "" and flask.has_reagent(forbidden):
-		return {"ok": false, "error": "forbidden", "reagent": forbidden}
-	var base := OrderEvaluator.base_window_for(product, vessel)
-	if base.is_empty():
-		return {"ok": false, "error": "no_window"}
-	var result := _spend_for_vessel(vessel)
-	if not result["ok"]:
-		return result
-	var radius := OrderEvaluator.effective_radius(float(product.get("radius", 1.0)), difficulty_shift, _rule("upgrade_shift.radius_mult", 0.85))
-	var target := Vector2(float(product.get("target_ph", 7.0)), float(product.get("target_reactivity", 0.0)))
-	var q1 := OrderEvaluator.q1_for(flask.point(reagents), target, radius)
-	var contaminated := _flask_contaminated()
-	if contaminated:
-		q1 = 0.0  # мутный реагент портит любую смесь (§4.7)
-	pending_run = {
-		"product_id": product_id, "q1": q1, "vessel": vessel, "stage": 0,
-		"q2s": [], "seconds": _rule("run_seconds", 8.0),
-		"contaminated": contaminated,
-		"window": OrderEvaluator.window_for(q1, base, _rule("window.lo_mult", 0.6), _rule("window.hi_mult", 0.8)),
-	}
-	flask.clear()  # смесь выгружена в прибор
-	return {"ok": true, "window": pending_run["window"], "seconds": pending_run["seconds"], "q1": q1, "vessel": vessel}
+	return DayRunMachine.start(self, product_id)
 
 
-## Реагент, запрещённый открытым заказом на этот продукт ("" — без запрета).
-func _forbidden_for(product_id: String) -> String:
-	for o: Dictionary in orders:
-		if String(o["status"]) == "taken" and String(o["product_id"]) == product_id:
-			var f := String(o.get("forbid_reagent", ""))
-			if not f.is_empty():
-				return f
-	return ""
-
-
-## Сообщить долю времени в окне текущей ступени. Цепочка — вернёт next с новым окном.
 func report_run(q2_stage: float) -> Dictionary:
-	if pending_run.is_empty():
-		return {"ok": false, "error": "no_run"}
-	(pending_run["q2s"] as Array).append(clampf(q2_stage, 0.0, 1.0))
-	var product: Dictionary = products.get(String(pending_run["product_id"]), {})
-	var chain := OrderEvaluator.vessel_chain(product)
-	var next_stage := int(pending_run["stage"]) + 1
-	if next_stage < chain.size():
-		var vessel := String(chain[next_stage])
-		var base := OrderEvaluator.base_window_for(product, vessel)
-		if base.is_empty():
-			return {"ok": false, "error": "no_window"}
-		var result := _spend_for_vessel(vessel)
-		if not result["ok"]:
-			return result
-		var q1 := float(pending_run["q1"])
-		pending_run["stage"] = next_stage
-		pending_run["vessel"] = vessel
-		pending_run["window"] = OrderEvaluator.window_for(q1, base, _rule("window.lo_mult", 0.6), _rule("window.hi_mult", 0.8))
-		return {"ok": true, "next": true, "vessel": vessel, "window": pending_run["window"], "seconds": pending_run["seconds"]}
-	# Финал: средняя доля по ступеням -> качество партии
-	var avg := 0.0
-	for v: float in pending_run["q2s"]:
-		avg += v
-	avg /= maxf(1.0, float((pending_run["q2s"] as Array).size()))
-	var quality := OrderEvaluator.run_quality(float(pending_run["q1"]), avg, _rule("quality.w1", 0.7), _rule("quality.w2", 0.3))
-	batch = {"product_id": String(pending_run["product_id"]), "quality": quality, "q1": float(pending_run["q1"]), "q2": avg}
-	pending_run = {}
-	return {"ok": true, "done": true, "batch": batch.duplicate()}
+	return DayRunMachine.report(self, q2_stage)
 
 
-## Брак мини-игры (вне окна > 3 с): партия потеряна, реактивы сгорели (§4.4).
 func cancel_run() -> void:
-	if pending_run.is_empty():
-		return
-	log.append({"text": "Брак в приборе: партия %s потеряна." % String(pending_run.get("product_id", "?")), "kind": "fail"})
-	pending_run = {}
-
-
-func _spend_for_vessel(vessel: String) -> Dictionary:
-	var key := "time_cost.microreactor_min" if vessel == "microreactor" else "time_cost.autoclave_min"
-	var cost := _rule(key, 60.0)
-	if not can_spend(cost):
-		return {"ok": false, "error": "no_time"}
-	spend_minutes(cost)
-	return {"ok": true}
+	DayRunMachine.cancel(self)
 
 
 # --- Пневмопочта ---
@@ -377,7 +289,7 @@ func close_batch() -> Dictionary:
 				rep_delta = int(_rule("reputation.fail_order", -20))
 			reputation += rep_delta
 			log.append({"text": "%s: %s — качество %d%% (нужно ≥%d)" % [String(o["client"]), String(o["id"]), quality, minq], "kind": "ok" if passed else "fail", "order_id": String(o["id"]), "passed": passed, "quality": quality})
-			if passed and int(batch.get("quality", 0)) >= int(_rule("quality.bonus_threshold", 95.0)):
+			if passed and quality >= int(_rule("quality.bonus_threshold", 95.0)):
 				log.append({"text": "Премия за безупречное качество: +%.0f ₽" % (float(o["reward"]) * float(o["qty"]) * float(_rule("quality.bonus_mult", 0.25))), "kind": "bonus"})
 			var res := {"ok": true, "order_id": String(o["id"]), "passed": passed, "quality": quality, "rep_delta": rep_delta, "free": false}
 			batch = {}
@@ -391,42 +303,4 @@ func close_batch() -> Dictionary:
 # --- Конец дня ---
 ## Сводка: непринятые заказы −5 репутации каждый, открытые — провал −20 (§4.2, §4.5).
 func end_day() -> Dictionary:
-	var rep_start := reputation
-	var unaccepted := offered_count()
-	if unaccepted > 0:
-		reputation += int(_rule("reputation.reject_order", -5)) * unaccepted
-	var open_fail := 0
-	for o: Dictionary in orders:
-		if String(o["status"]) == "taken":
-			o["status"] = "failed"
-			open_fail += 1
-			failed_orders += 1
-			log.append({"text": "%s: заказ %s не закрыт до конца смены." % [String(o["client"]), String(o["id"])], "kind": "fail", "order_id": String(o["id"]), "passed": false, "quality": 0})
-	if open_fail > 0:
-		reputation += int(_rule("reputation.fail_order", -20)) * open_fail
-	reputation = clampi(reputation, int(_rule("fail_rep_floor", 0.0)), 100)
-	var warning := reputation < int(_rule("reputation.warning_below", 40.0))
-	var fired := warning and (warnings_in + 1 >= int(_rule("reputation.fired_after_warnings", 2.0)))
-	var upgrade_ready := reputation >= int(_rule("reputation.upgrade_above", 80.0)) and not fired
-	var result_key := "fired" if fired else ("fail" if (open_fail > 0 or failed_orders > 0 or warning or unaccepted > 0) else "ok")
-	var lines: Array = []
-	for entry: Dictionary in log:
-		lines.append(entry)
-	return {
-		"day": day,
-		"rep_start": rep_start,
-		"rep_end": reputation,
-		"rep_delta": reputation - rep_start,
-		"warning": warning,
-		"fired": fired,
-		"upgrade_ready": upgrade_ready,
-		"result_key": result_key,
-		"lines": lines,
-		"money": money,
-		"time_spent_min": spent_min(),
-		"book_reads": book_reads,
-		"unaccepted": unaccepted,
-		"closed_orders": closed_orders,
-		"failed_orders": failed_orders,
-		"leftover": stocks.duplicate(true),
-	}
+	return DaySummary.build(self)

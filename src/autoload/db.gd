@@ -112,20 +112,20 @@ func _load_file(path: String, fname: String, required: bool) -> void:
 		"recipes.json":
 			recipes.append_array(DBValidate.recipes(data, products, reagents, last_errors))
 		"rules.json":
-			_apply_rules(DBValidate.rules(data, last_errors))
+			_apply_rules(DBValidateMeta.rules(data, last_errors))
 		"workers.json":
-			workers = DBValidate.workers(data, last_errors)
+			workers = DBValidateMeta.workers(data, last_errors)
 		"equipment.json":
-			var eq := DBValidate.equipment(data, last_errors)
+			var eq := DBValidateMeta.equipment(data, last_errors)
 			flask_levels.merge(eq["flask_levels"])
 			if not eq["autodoser"].is_empty():
 				autodoser = eq["autodoser"]
 		"phrases.json":
-			phrases.merge(DBValidate.phrases(data, last_errors))
+			phrases.merge(DBValidateMeta.phrases(data, last_errors))
 		"events.json":
-			_index_events(DBValidate.events(data, reagents, last_errors))
+			_index_events(DBValidateMeta.events(data, reagents, last_errors))
 		"tutorial.json":
-			tutorial = DBValidate.tutorial(data, last_errors)
+			tutorial = DBValidateMeta.tutorial(data, last_errors)
 		_:
 			_load_orders_file(path, fname)
 

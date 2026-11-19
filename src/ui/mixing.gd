@@ -220,19 +220,10 @@ func _rebuild_bottles() -> void:
 		var reagent: Dictionary = DB.get_reagent(id)
 		var contaminated := runner.is_contaminated(id)
 		var stock := float(runner.stocks.get(id, 0.0))
-		var btn := Button.new()
-		var name_txt := String(reagent["name"])
-		if contaminated:
-			name_txt += "\nМУТНЫЙ!"
-		btn.text = "%s\n%.1f мл" % [name_txt, stock]
-		btn.disabled = stock <= 0.001
-		btn.focus_mode = Control.FOCUS_NONE
-		var c := Color.html(String(reagent["color"]))
-		btn.add_theme_color_override("font_color", c if not contaminated else UITheme.DANGER)
-		btn.add_theme_color_override("font_hover_color", Color.WHITE)
-		btn.tooltip_text = String(reagent["desc"])
-		var stock_ref := id
-		btn.gui_input.connect(func(event: InputEvent) -> void: _bottle_input(stock_ref, event))
+		var btn := BottleButton.new()
+		btn.setup(id, reagent, stock, contaminated)
+		btn.hold_started.connect(_begin_pour)
+		btn.hold_ended.connect(func(_id: String) -> void: _end_pour())
 		_bottles.add_child(btn)
 
 
@@ -339,16 +330,6 @@ func _alt_recipe_summary() -> String:
 
 func _fmt(ml: float) -> String:
 	return "%s мл" % (str(int(ml)) if absf(ml - roundf(ml)) < 0.01 else "%.1f" % ml)
-
-
-func _bottle_input(reagent_id: String, event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
-				_begin_pour(reagent_id)
-			elif pouring_reagent == reagent_id:
-				_end_pour()
 
 
 func _refresh() -> void:
