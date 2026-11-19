@@ -231,5 +231,29 @@ func _run() -> void:
 	check(String(tut_steps[0]["until"]) == "click", "первый шаг ждёт клика")
 	check(String(tut_steps[2]["until"]) == "order_taken", "третий шаг ждёт принятия заказа")
 
+	# SFX: процедурные звуки загружены и играют без падений
+	check(AudioBus.streams.size() == 7, "7 процедурных WAV загружено (%d)" % AudioBus.streams.size())
+	AudioBus.play("blip")
+	AudioBus.play("doomer")
+
+	# День 5 → финальная карточка
+	room._end_shift_early()
+	room._on_summary_continue()  # день 4 → 5
+	check(room.runner.day == 5, "день 5 настал")
+	room._end_shift_early()
+	room._on_summary_continue()  # день 5 → финал
+	check(room.final_card.visible, "финальная карточка показана после дня 5")
+	check(room.final_card.title_label.text == "КОНЕЦ ДЕМОВЕРСИИ", "заголовок финала")
+	# Полный сброс: день 1, лаборант №1
+	GameState.reset_all()
+	room.start_day()
+	check(room.runner.day == 1 and GameState.worker_id == 1 and room.runner.reputation == 50, "сброс в исходное состояние")
+
+	# Титульный экран строится
+	var menu: MenuScreen = (load("res://scenes/menu.tscn") as PackedScene).instantiate() as MenuScreen
+	add_child(menu)
+	check(menu.get_child_count() >= 3, "меню построено (фон, тексты, кнопки)")
+	menu.queue_free()
+
 	print("=== UI smoke: %d проверок, %d ошибок ===" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)

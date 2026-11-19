@@ -18,6 +18,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	_apply_evening_dim()
 	_draw_room_shell()
 	_draw_lamp()
 	_draw_shelf()
@@ -28,6 +29,14 @@ func _draw() -> void:
 	_draw_pneumo()
 	_draw_autoclave()
 	_draw_table()
+
+
+## К 18:00 комната темнеет, окно синеет (§5 — дешёвая атмосфера).
+func _apply_evening_dim() -> void:
+	var t := 0.0
+	if runner != null:
+		t = clampf((runner.minute - 480.0) / 600.0, 0.0, 1.0)
+	modulate = Color(1, 1, 1).lerp(Color(0.62, 0.64, 0.86), t * 0.85)
 
 
 func _panel_rect(a: Vector2, b: Vector2, fill: Color, border: Color, width := 2.0) -> void:
@@ -62,7 +71,11 @@ func _draw_shelf() -> void:
 
 
 func _draw_window() -> void:
-	_panel_rect(Vector2(640, 100), Vector2(880, 290), SKY, Color(0.5, 0.55, 0.6), 3.0)
+	var t := 0.0
+	if runner != null:
+		t = clampf((runner.minute - 480.0) / 600.0, 0.0, 1.0)
+	var sky := SKY.lerp(Color(0.05, 0.07, 0.18), t)
+	_panel_rect(Vector2(640, 100), Vector2(880, 290), sky, Color(0.5, 0.55, 0.6), 3.0)
 	draw_line(Vector2(760, 100), Vector2(760, 290), Color(0.5, 0.55, 0.6), 2.0)
 	draw_line(Vector2(640, 195), Vector2(880, 195), Color(0.5, 0.55, 0.6), 2.0)
 	draw_circle(Vector2(700, 150), 4.0, Color(0.8, 0.85, 0.9, 0.8))

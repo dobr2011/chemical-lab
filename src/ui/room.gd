@@ -14,6 +14,7 @@ var mixing: MixingOverlay
 var reactor: ReactorOverlay
 var summary: SummaryOverlay
 var upgrade: UpgradeOverlay
+var final_card: FinalOverlay
 var tutorial: TutorialDriver
 var zones: Dictionary = {}  # zone_id -> ZoneButton
 
@@ -124,6 +125,8 @@ func _build_overlays() -> void:
 		GameState.skip_upgrade()
 		start_day()
 	)
+	final_card = (load("res://scenes/final.tscn") as PackedScene).instantiate() as FinalOverlay
+	ui.add_child(final_card)
 	tutorial = TutorialDriver.new()
 	tutorial.name = "Tutorial"
 	ui.add_child(tutorial)
@@ -267,7 +270,9 @@ func _show_summary() -> void:
 
 func _on_summary_continue() -> void:
 	GameState.finish_day(pending_summary)
-	if GameState.pending_upgrade:
+	if GameState.day > 5:
+		final_card.show_card()  # демо пройдено: дни 1–5 позади
+	elif GameState.pending_upgrade:
 		upgrade.show_upgrade()
 	else:
 		start_day()
