@@ -1,0 +1,13 @@
+{
+  "shift": {"start_min": 480, "end_min": 1080},
+  "flask_max_ml": 100,
+  "pour_ml_per_sec": 12,
+  "base_jitter_ml": 0.8,
+  "time_cost": {"pour_min": 10, "drain_min": 15, "microreactor_min": 60, "autoclave_min": 90, "book_min": 5, "send_min": 5},
+  "reputation": {"start": 50, "pass_order": 5, "fail_order": -20, "reject_order": -5, "warning_below": 40, "upgrade_above": 80, "fired_after_warnings": 2},
+  "quality": {"w1": 0.7, "w2": 0.3},
+  "window": {"lo_mult": 0.6, "hi_mult": 0.8},
+  "upgrade_shift": {"min_quality_bonus": 5, "radius_mult": 0.85},
+  "run_seconds": 8,
+  "fail_rep_floor": 0
+}

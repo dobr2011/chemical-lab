@@ -1,0 +1,1 @@
+{"day":4,"orders":[{"id":"d4_o1","client":"АО «МосМетиз»","product_id":"p_kataliz_m","qty":1,"min_quality":80,"reward":240},{"id":"d4_o2","client":"ТД «БытХим Плюс»","product_id":"p_polish","qty":1,"min_quality":75,"reward":200},{"id":"d4_o3","client":"ООО «АгроТара»","product_id":"p_luminal3","qty":1,"min_quality":75,"reward":180}]}

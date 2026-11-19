@@ -1,0 +1,5 @@
+[
+  {"kind":"flask_level","level":0,"name":"Казённая посуда","jitter_mult":1.0},
+  {"kind":"flask_level","level":1,"name":"Мерная колба II","jitter_mult":0.6},
+  {"kind":"autodoser","id":"autodoser","name":"Автодозатор","charges_per_day":1,"desc":"Один заряд в день: долить точно до цели по рецепту."}
+]

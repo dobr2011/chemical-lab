@@ -1,0 +1,12 @@
+[
+  {"id":"r_gydrolit","name":"Гидролит-А","color":"#49c5c5","ph":9.2,"reactivity":-40,"stock_ml":120,"desc":"Щелочная основа. Любит компанию, но не любит спешки."},
+  {"id":"r_lumenit","name":"Люменит","color":"#ffd94a","ph":6.5,"reactivity":35,"stock_ml":60,"desc":"Светится в темноте. И в отчётах."},
+  {"id":"r_oksitin","name":"Окситин","color":"#b07adf","ph":3.1,"reactivity":80,"stock_ml":60,"desc":"Окислитель. Мутный не брать."},
+  {"id":"r_neitrozin","name":"Нейтрозин","color":"#f2f7ff","ph":7.0,"reactivity":0,"stock_ml":80,"desc":"Нейтральный буфер. Ничего не делает очень надёжно."},
+  {"id":"r_acidol","name":"Ацидол","color":"#ff8ab0","ph":2.0,"reactivity":55,"stock_ml":80,"desc":"Кислота с характером. Держите подальше от отчётов."},
+  {"id":"r_ferrogel","name":"Феррогель","color":"#8a5a2b","ph":5.5,"reactivity":-20,"stock_ml":70,"desc":"Тяжёлый, коричневый, обязательный."},
+  {"id":"r_termol","name":"Термоль","color":"#ff7a3c","ph":10.5,"reactivity":65,"stock_ml":70,"desc":"Горячий по жизни. В реакторе — ещё горячее."},
+  {"id":"r_ksantin","name":"Ксантин-Б","color":"#c9e04e","ph":8.0,"reactivity":15,"stock_ml":80,"desc":"Марка «Б» значит «без сюрпризов». Обычно."},
+  {"id":"r_osnova0","name":"Основа-0","color":"#9ad6e8","ph":7.0,"reactivity":-5,"stock_ml":150,"desc":"Дешёвая база для разбавления. Разбавляет и ожидания."},
+  {"id":"r_kriolit","name":"Криолит","color":"#bfeeff","ph":4.2,"reactivity":-60,"stock_ml":60,"desc":"Ледяной покой. Хранить подальше от Термоля."}
+]
