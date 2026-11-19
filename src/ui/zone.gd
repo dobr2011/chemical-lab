@@ -107,7 +107,20 @@ func _draw() -> void:
 	if _hover and not disabled:
 		# внутренняя янтарная рамка-акцент
 		draw_rect(Rect2(Vector2.ZERO, size), Color(UITheme.ACCENT, 0.08), true)
+		# «душа»-курсор §3: жёлтая капля ~12×16 слева от имени активной зоны
+		_draw_droplet()
 	if highlight:
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 250.0)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(UITheme.ACCENT, 0.10 + 0.10 * pulse), true)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(UITheme.ACCENT, 0.7), false, 2.0)
+
+
+## Капля-«душа» (Undertale-принцип): острие вверх, круг снизу, лёгкая пульсация.
+func _draw_droplet() -> void:
+	var bob := sin(Time.get_ticks_msec() / 300.0) * 1.5
+	var apex := Vector2(-10, -22 + bob)
+	var left := Vector2(-15, -13 + bob)
+	var right := Vector2(-5, -13 + bob)
+	draw_colored_polygon(PackedVector2Array([apex, right, left]), UITheme.ACCENT)
+	draw_circle(Vector2(-10, -6 + bob), 6.0, UITheme.ACCENT)
+	draw_circle(Vector2(-12, -9 + bob), 2.0, Color(1, 1, 0.85, 0.8))

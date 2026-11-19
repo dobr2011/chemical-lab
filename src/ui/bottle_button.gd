@@ -36,3 +36,22 @@ func _gui_input(event: InputEvent) -> void:
 	elif not mb.pressed and _held:
 		_held = false
 		hold_ended.emit(reagent_id)
+
+
+func _process(_delta: float) -> void:
+	if is_hovered():
+		queue_redraw()  # пульсация капли-«души» у активной бутыли
+
+
+## «Душа»-курсор (§3): жёлтая капля у активной бутыли.
+func _draw() -> void:
+	if not is_hovered() or disabled:
+		return
+	var bob := sin(Time.get_ticks_msec() / 300.0) * 1.5
+	var cx := 14.0
+	var cy := size.y * 0.5 + bob
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(cx, cy - 16), Vector2(cx + 5, cy - 7), Vector2(cx - 5, cy - 7)
+	]), UITheme.ACCENT)
+	draw_circle(Vector2(cx, cy), 6.0, UITheme.ACCENT)
+	draw_circle(Vector2(cx - 2, cy - 3), 2.0, Color(1, 1, 0.85, 0.8))
