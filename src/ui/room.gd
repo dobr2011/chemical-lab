@@ -16,6 +16,7 @@ var dialogue: DialogueBox
 var book: BookOverlay
 var terminal: TerminalOverlay
 var mixing: MixingOverlay
+var reactor: ReactorOverlay
 var zones: Dictionary = {}  # zone_id -> ZoneButton
 var book_tex: Texture2D
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 	runner = GameState.build_runner()
 	terminal.set_runner(runner)
 	mixing.set_runner(runner)
+	reactor.set_runner(runner)
 	_refresh_all()
 	_greet()
 
@@ -72,6 +74,8 @@ func _build_overlays() -> void:
 	ui.add_child(terminal)
 	mixing = (load("res://scenes/mixing.tscn") as PackedScene).instantiate() as MixingOverlay
 	ui.add_child(mixing)
+	reactor = (load("res://scenes/reactor.tscn") as PackedScene).instantiate() as ReactorOverlay
+	ui.add_child(reactor)
 	EventBus.mixture_changed.connect(func() -> void: queue_redraw())
 
 
@@ -132,9 +136,9 @@ func _on_zone_clicked(id: String) -> void:
 		"table":
 			_open_table()
 		"microreactor":
-			_open_device()
+			_open_device("microreactor")
 		"autoclave":
-			_open_device()
+			_open_device("autoclave")
 		"pneumo":
 			_pneumo()
 
@@ -167,13 +171,18 @@ func _open_table() -> void:
 	mixing.open()
 
 
-func _open_device() -> void:
-	if runner.flask.is_empty():
+func _open_device(vessel: String) -> void:
+	if vessel == "microreactor" and runner.reactor_locked():
+		dialogue.show_line("Микрореактор на профилактике. Работаем на автоклаве. — М.С.")
+		return
+	if runner.is_day_over():
+		dialogue.show_line("Смена окончена. Приборы остывают.")
+		return
+	if runner.flask.is_empty() and runner.pending_run.is_empty() and runner.batch.is_empty():
 		dialogue.show_line("Прибор пуст: сначала подготовьте смесь на столе.")
-	elif not runner.batch.is_empty():
-		dialogue.show_line("У пневмопочты уже ждёт партия. Отправьте её, прежде чем гнать новую.")
-	else:
-		dialogue.show_line("Прибор прогреется ночью — фаза P4. Смесь пока ждите в колбе.")
+		return
+	reactor.set_runner(runner)
+	reactor.open_for(vessel)
 
 
 func _pneumo() -> void:

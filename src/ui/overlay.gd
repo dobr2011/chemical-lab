@@ -9,6 +9,7 @@ var panel_size := Vector2(1000, 560)
 var panel: PanelContainer
 var body: Control
 var title := ""
+var title_label: Label
 
 
 func _ready() -> void:
@@ -64,6 +65,7 @@ func add_header(root: VBoxContainer, p_title: String) -> void:
 	lbl.add_theme_color_override("font_color", UITheme.ACCENT)
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(lbl)
+	title_label = lbl
 	var close := Button.new()
 	close.text = "[ x ]"
 	close.flat = true
