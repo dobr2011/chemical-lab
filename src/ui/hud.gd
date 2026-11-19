@@ -1,0 +1,99 @@
+## HUD — верхняя полоса (день, часы, репутация, заказ) и нижняя подсказка (§3).
+class_name HUD
+extends Control
+
+var _day_time: Label
+var _rep: Label
+var _order: Label
+var _hint: PanelContainer
+var _hint_label: Label
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	# --- Верхняя полоса ---
+	var top := PanelContainer.new()
+	top.name = "TopBar"
+	top.add_theme_stylebox_override("panel", UITheme.make_flat_style(Color(0.04, 0.05, 0.08, 0.94)))
+	top.anchor_left = 0.0
+	top.anchor_right = 1.0
+	top.offset_bottom = 44
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(top)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 18)
+	top.add_child(row)
+	_day_time = _make_label(UITheme.FONT_SIZE)
+	row.add_child(_day_time)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	_rep = _make_label(UITheme.FONT_SIZE, UITheme.ACCENT)
+	row.add_child(_rep)
+	_order = _make_label(UITheme.FONT_SIZE)
+	_order.add_theme_color_override("font_color", UITheme.TERMINAL_GREEN)
+	row.add_child(_order)
+
+	# --- Нижняя подсказка ---
+	_hint = PanelContainer.new()
+	_hint.name = "HintBox"
+	_hint.add_theme_stylebox_override("panel", UITheme.make_box_style(Color.BLACK, UITheme.TEXT_WARM))
+	_hint.anchor_top = 1.0
+	_hint.anchor_bottom = 1.0
+	_hint.anchor_left = 0.5
+	_hint.anchor_right = 0.5
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.offset_left = -400
+	_hint.offset_right = 400
+	_hint.offset_top = -66
+	_hint.offset_bottom = -8
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hint)
+	_hint_label = Label.new()
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_label.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
+	_hint_label.add_theme_color_override("font_color", UITheme.TEXT_WARM)
+	_hint.add_child(_hint_label)
+
+
+func _make_label(size: int, color: Color = UITheme.TEXT_WARM) -> Label:
+	var lbl := Label.new()
+	lbl.add_theme_font_size_override("font_size", size)
+	lbl.add_theme_color_override("font_color", color)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return lbl
+
+
+## Обновить верхнюю полосу из состояния дня.
+func refresh(runner: DayRunner) -> void:
+	if runner == null:
+		return
+	_day_time.text = "ДЕНЬ %d · %s" % [runner.day, runner.clock_string()]
+	_rep.text = "РЕПУТАЦИЯ %d" % runner.reputation
+	_order.text = _order_text(runner)
+
+
+func _order_text(runner: DayRunner) -> String:
+	if not runner.batch.is_empty():
+		return "ПАРТИЯ ГОТОВА — пневмопочта"
+	var open := runner.taken_open()
+	if not open.is_empty():
+		var o: Dictionary = open[0]
+		var product := DB.get_product(String(o["product_id"]))
+		if not product.is_empty():
+			return "ЗАКАЗ: %s ×%d (кач. ≥%d)" % [product["name"], int(o["qty"]), int(o["min_quality"])]
+	return "ЗАКАЗ: возьмите на терминале"
+
+
+## Подсказка снизу (hover-зоны и контекст).
+func show_hint(text: String) -> void:
+	_hint_label.text = text
+	_hint.visible = not text.is_empty()
+
+
+func hide_hint() -> void:
+	_hint.visible = false
