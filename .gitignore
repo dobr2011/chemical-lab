@@ -2,6 +2,10 @@
 .godot/
 /android/
 
+# Builds & temp
+build/
+.tmp*
+
 # OS junk
 .DS_Store
 Thumbs.db
