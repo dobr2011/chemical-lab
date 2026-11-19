@@ -134,6 +134,21 @@ func _build_overlays() -> void:
 	EventBus.time_spent.connect(func(_m: float) -> void: _after_action())
 	EventBus.order_closed.connect(func(_id: String, _ok: bool, _q: int) -> void: _after_action())
 	EventBus.run_finished.connect(func(_pid: String, _q: int) -> void: _after_action())
+	EventBus.batch_sent.connect(_on_batch_sent)
+
+
+## Свист и капсула, убегающая по трубе пневмопочты вверх.
+func _on_batch_sent(_order_id: String, _free_run: bool) -> void:
+	AudioBus.play("bubble", -6.0, 1.4)
+	var capsule := ColorRect.new()
+	capsule.size = Vector2(16, 12)
+	capsule.color = UITheme.ACCENT
+	capsule.position = Vector2(850, 268)
+	ui.add_child(capsule)
+	var tween := create_tween()
+	tween.tween_property(capsule, "position:y", 148.0, 0.7).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(capsule, "modulate:a", 0.0, 0.25).set_delay(0.45)
+	tween.tween_callback(capsule.queue_free)
 
 
 # --- Зоны ---

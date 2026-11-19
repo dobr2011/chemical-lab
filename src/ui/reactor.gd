@@ -19,6 +19,7 @@ var drift_speed := 4.0
 var drift_timer := 1.0
 var drift_override := NAN      # тесты: фиксируем дрейф
 var run_seconds := 8.0
+var alarm_played := false
 
 var gauge: Dial
 var slider: HSlider
@@ -168,6 +169,7 @@ func _start_stage() -> void:
 	outside_time = 0.0
 	drift_offset = 0.0
 	drift_timer = 0.0
+	alarm_played = false
 	run_seconds = float(run.get("seconds", 8.0))
 	var window: Array = run.get("window", [])
 	var vessel := String(run.get("vessel", chosen_vessel))
@@ -213,6 +215,9 @@ func _tick(delta: float) -> void:
 	else:
 		outside_time += delta
 		gauge.set_alert(minf(1.0, outside_time / FAIL_OUTSIDE_SEC))
+		if outside_time > FAIL_OUTSIDE_SEC * 0.5 and not alarm_played:
+			alarm_played = true
+			AudioBus.play("alarm", -4.0)
 	gauge.set_arrow(arrow)
 	timer_label.text = "прогон: %.1f / %.1f с  ·  вне окна: %.1f с (лимит 3.0)" % [elapsed, run_seconds, outside_time]
 	if outside_time > FAIL_OUTSIDE_SEC:

@@ -30,6 +30,7 @@ var closed_orders := 0
 var failed_orders := 0
 var book_reads := 0
 var log: Array = []               # строки для сводки дня
+var _pour_rate_cached := -1.0     # кэш rules.pour_ml_per_sec
 
 
 func setup(cfg: Dictionary) -> void:
@@ -50,6 +51,7 @@ func setup(cfg: Dictionary) -> void:
 	reputation = int(cfg.get("reputation", 50))
 	warnings_in = int(cfg.get("warnings", 0))
 	minute = _rule("shift.start_min", 480.0)
+	_pour_rate_cached = -1.0
 	flask = Mixture.new(_rule("flask_max_ml", 100.0))
 
 
@@ -106,8 +108,12 @@ func pour_jitter() -> float:
 	return float(worker.get("pour_jitter", 1.0)) * flask_jitter_mult * _rule("base_jitter_ml", 0.8)
 
 
+## Кэш скорости налива (горячий путь — вызывается каждый тик налива).
 func pour_rate() -> float:
-	return _rule("pour_ml_per_sec", 12.0)
+	if _pour_rate_cached >= 0.0:
+		return _pour_rate_cached
+	_pour_rate_cached = _rule("pour_ml_per_sec", 12.0)
+	return _pour_rate_cached
 
 
 # --- Заказы ---

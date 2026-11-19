@@ -35,6 +35,8 @@ func show_summary(s: Dictionary) -> void:
 	var fired := bool(s.get("fired", false))
 	var warning := bool(s.get("warning", false))
 	if fired:
+		AudioBus.play("doomer", -4.0)
+	if fired:
 		title_label.text = "КАЗЁННЫМ ПОРЯДКОМ ВЫ УВОЛЕНЫ"
 		title_label.add_theme_color_override("font_color", UITheme.DANGER)
 	else:

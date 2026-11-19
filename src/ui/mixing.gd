@@ -25,6 +25,7 @@ var autodoser_btn: Button
 
 func _init() -> void:
 	panel_size = Vector2(1180, 640)
+	closed.connect(func() -> void: AudioBus.stop_loop("pour"))
 
 
 func _build_body(root: VBoxContainer) -> void:
@@ -102,7 +103,7 @@ func _begin_pour(reagent_id: String) -> void:
 	pouring_reagent = reagent_id
 	pour_session_ml = 0.0
 	status.text = ""
-	AudioBus.play("pour")
+	AudioBus.play_loop("pour")
 	EventBus.time_spent.emit(runner.minute)
 	_update_all()
 
@@ -123,6 +124,7 @@ func _end_pour() -> void:
 	if absf(delta_ml) > 0.001:
 		status.text = "дрожь сопла: %+.1f мл" % delta_ml
 	pouring_reagent = ""
+	AudioBus.stop_loop("pour")
 	AudioBus.play("click", -10.0)
 	_update_all()
 	_maybe_pulse()
@@ -131,6 +133,8 @@ func _end_pour() -> void:
 func _drain() -> void:
 	if runner != null and runner.drain_flask():
 		trail.clear()
+		pouring_reagent = ""
+		AudioBus.stop_loop("pour")
 		status.text = "Смесь слита. Реагенты потеряны, −15 мин."
 		EventBus.mixture_drained.emit()
 		EventBus.time_spent.emit(runner.minute)
@@ -273,6 +277,8 @@ func _update_mixture_view() -> void:
 		var need := _recipe_need(pouring_reagent)
 		if need > 0.0:
 			counter_text = "%.1f / %.1f мл" % [mix.amount_of(pouring_reagent), need]
+		if mix.free_ml() <= 0.01:
+			status.text = "Колба полна (%.0f мл) — дальше только [ СЛИТЬ ]." % mix.max_ml
 	flask_view.set_counter(counter_text)
 	var point := mix.point(DB.reagents)
 	map.set_point(point)

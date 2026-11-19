@@ -6,6 +6,7 @@ signal end_shift_requested
 
 var _day_time: Label
 var _rep: Label
+var _money: Label
 var _order: Label
 var _hint: PanelContainer
 var _hint_label: Label
@@ -36,6 +37,8 @@ func _ready() -> void:
 	row.add_child(spacer)
 	_rep = _make_label(UITheme.FONT_SIZE, UITheme.ACCENT)
 	row.add_child(_rep)
+	_money = _make_label(UITheme.FONT_SIZE, Color("#9be7c4"))
+	row.add_child(_money)
 	_order = _make_label(UITheme.FONT_SIZE)
 	_order.add_theme_color_override("font_color", UITheme.TERMINAL_GREEN)
 	row.add_child(_order)
@@ -86,6 +89,7 @@ func refresh(runner: DayRunner) -> void:
 		return
 	_day_time.text = "ДЕНЬ %d · %s" % [runner.day, runner.clock_string()]
 	_rep.text = "РЕПУТАЦИЯ %d" % runner.reputation
+	_money.text = "₽ %d" % int(runner.money)
 	_order.text = _order_text(runner)
 	# Смену можно закончить досрочно, если всё взятое закрыто и приборы свободны
 	end_shift_btn.visible = runner.taken_open().is_empty() and runner.batch.is_empty() \
