@@ -75,6 +75,49 @@ func run() -> Dictionary:
 	check(absf(db.rule("time_cost.pour_min", 0) - 10.0) < 0.01, "правило pour_min = 10")
 	check(absf(db.rule("quality.w1", 0) - 0.7) < 0.01, "правило w1 = 0.7")
 	check(db.rule("shift.end_min", 0) == 1080.0, "конец смены 18:00")
+	check((db.rules.get("clients", []) as Array).size() >= 5, "список клиентов для практики")
+	check(db.rule("quality.bonus_threshold", 0) == 95.0, "порог премии 95")
+	check(int(db.rule("endless.first_day", 0)) == 6, "практика с дня 6")
+
+	# Запрещённые реагенты в заказах валидны и ссылаются на существующие реагенты
+	var ok_forbid := true
+	for d: int in [1, 2, 3, 4, 5]:
+		for o: Dictionary in db.day_data(d)["orders"]:
+			var f := String(o.get("forbid_reagent", ""))
+			if not f.is_empty() and not db.reagents.has(f):
+				ok_forbid = false
+	check(ok_forbid, "forbid_reagent ссылается на существующие реагенты")
+	check(String(db.day_data(3)["orders"][0]["forbid_reagent"]) == "r_oksitin", "день 3: Катализ-М без Окситина")
+
+	# Генератор практики: детерминирован, заказы валидны
+	var clients: Array = db.rules["clients"]
+	var gen1 := OrderGen.generate(6, db.products, db.reagents, db.recipes_by_product, clients, db.rules, 0, 5)
+	var gen2 := OrderGen.generate(6, db.products, db.reagents, db.recipes_by_product, clients, db.rules, 0, 5)
+	check(gen1.size() >= 1 and gen1.size() <= 3, "практика: 1–3 заказа (%d)" % gen1.size())
+	var same := gen1.size() == gen2.size()
+	if same:
+		for i: int in gen1.size():
+			if String(gen1[i]["id"]) != String(gen2[i]["id"]):
+				same = false
+	check(same, "генерация детерминирована по дню")
+	var gen_ok := true
+	for o: Dictionary in gen1:
+		if not db.products.has(String(o["product_id"])):
+			gen_ok = false
+		if int(o["min_quality"]) < 50 or int(o["min_quality"]) > 95:
+			gen_ok = false
+		var f := String(o["forbid_reagent"])
+		if not f.is_empty():
+			if not db.reagents.has(f):
+				gen_ok = false
+			else:
+				# запрет выполним: реагент отсутствует в основных рецептах продукта
+				for rec: Dictionary in db.all_recipes(String(o["product_id"])):
+					if String(rec["variant"]) == "main":
+						for st: Dictionary in rec["steps"]:
+							if String(st["reagent"]) == f:
+								gen_ok = false
+	check(gen_ok, "сгенерированные заказы валидны и выполнимы")
 
 	# Фразы: пулы непустые
 	for pool: String in ["ok", "fail", "fired"]:

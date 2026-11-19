@@ -67,10 +67,12 @@ func run() -> Dictionary:
 	var sent := run_success_cycle(runner, rec)
 	check(absf(float(sent["quality"]) - float(int(sent["quality"]))) < 0.01, "качество — целое")
 
-	# Репутация выросла на pass_order, деньги начислены
+	# Репутация выросла на pass_order, деньги начислены (качество ~100 -> премия +25%)
 	var summary := runner.end_day()
 	check(int(summary["rep_end"]) == 55, "репутация 50+5, есть %d" % int(summary["rep_end"]))
-	check(absf(float(summary["money"]) - 120.0) < 0.01, "награда 120, есть %s" % str(summary["money"]))
+	var expected_money := 120.0 + (30.0 if int(sent["quality"]) >= 95 else 0.0)
+	check(absf(float(summary["money"]) - expected_money) < 0.01, "награда %.0f, есть %s" % [expected_money, str(summary["money"])])
+	check(summary["lines"].size() >= 1, "сводка содержит строки заказов")
 	check(String(summary["result_key"]) == "ok", "ключ фразы 'ok'")
 	check(int(summary["closed_orders"]) == 1, "1 закрытый заказ")
 	check(bool(summary["upgrade_ready"]) == false, "апгрейд не готов при 55")
@@ -147,11 +149,16 @@ func run() -> Dictionary:
 	})
 	check(runner9.reactor_locked(), "день 3: микрореактор на профилактике")
 	runner9.accept_order("d3_o1")
-	check(pour_recipe(runner9, db.main_recipe("p_kataliz_m")), "рецепт Катализ-М налит")
+	check(String(runner9.find_order("d3_o1").get("forbid_reagent", "")) == "r_oksitin", "день 3: заказ запрещает Окситин")
+	check(pour_recipe(runner9, db.main_recipe("p_kataliz_m")), "основной рецепт Катализ-М налит")
 	var blocked := runner9.start_run("p_luminal3")  # продукт микрореактора
 	check(not bool(blocked["ok"]), "микрореактор заблокирован в день 3")
+	var refused := runner9.start_run("p_kataliz_m")
+	check(not bool(refused["ok"]) and String(refused["error"]) == "forbidden", "прогон с запрещённым Окситином отклонён: %s" % str(refused))
+	runner9.drain_flask()
+	check(pour_recipe(runner9, _alt_recipe(db, "p_kataliz_m")), "альт-ветка без Окситина налита")
 	var run3 := runner9.start_run("p_kataliz_m")
-	check(bool(run3["ok"]), "автоклав работает в день 3: %s" % str(run3))
+	check(bool(run3["ok"]), "автоклав работает после альт-ветки: %s" % str(run3))
 	check(String(run3["vessel"]) == "autoclave", "сосуд — автоклав")
 
 	# День 4: мутный Окситин обнуляет q1
@@ -209,4 +216,25 @@ func run() -> Dictionary:
 	check(runner13.pending_run.is_empty(), "после брака прогона нет")
 	check(runner13.flask.is_empty(), "реактивы сгорели")
 	check(runner13.batch.is_empty(), "партии нет")
+
+	# Запрет реагента: ручной заказ с forbid_reagent
+	var runner14 := make_runner()
+	runner14.orders.append({"id": "t_f", "client": "Тест", "product_id": "p_luminal3", "qty": 1, "min_quality": 60, "reward": 100, "forbid_reagent": "r_osnova0", "status": "taken", "quality": 0})
+	runner14.begin_pour("r_osnova0")
+	runner14.pour_ml("r_osnova0", 30.0)
+	var refused14 := runner14.start_run("p_luminal3")
+	check(not bool(refused14["ok"]) and String(refused14["error"]) == "forbidden", "forbid_reagent в ручном заказе блокирует прогон")
+	runner14.drain_flask()
+	runner14.begin_pour("r_gydrolit")
+	runner14.pour_ml("r_gydrolit", 40.0)
+	var ok14 := runner14.start_run("p_luminal3")
+	check(bool(ok14["ok"]), "прогон проходит без запрещённого реагента")
 	return finish()
+
+
+## Альтернативная ветка рецепта (без запрещённого реагента).
+func _alt_recipe(db: Node, pid: String) -> Dictionary:
+	for rec: Dictionary in db.all_recipes(pid):
+		if String(rec["variant"]) == "alt":
+			return rec
+	return {}

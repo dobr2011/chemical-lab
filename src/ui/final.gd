@@ -42,7 +42,8 @@ func _ready() -> void:
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 16)
 	box.add_child(btn_row)
-	_add_btn(btn_row, "[ НАЧАТЬ СМЕНУ ЗАНОВО ]", _on_restart, true)
+	_add_btn(btn_row, "[ БЕССРОЧНАЯ ПРАКТИКА ]", _on_endless, true)
+	_add_btn(btn_row, "[ НАЧАТЬ СМЕНУ ЗАНОВО ]", _on_restart)
 	_add_btn(btn_row, "[ ВЫХОД ]", _on_quit)
 
 
@@ -66,6 +67,12 @@ func show_card() -> void:
 		int(s["orders_done"]), int(s["orders_failed"]), int(s["fired_count"]),
 	]
 	visible = true
+
+
+func _on_endless() -> void:
+	AudioBus.play("success")
+	GameState.start_endless()
+	get_tree().change_scene_to_file("res://scenes/room.tscn")
 
 
 func _on_restart() -> void:

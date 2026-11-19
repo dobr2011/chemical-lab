@@ -1,1 +1,1 @@
-{"day":3,"orders":[{"id":"d3_o1","client":"АО «МосМетиз»","product_id":"p_kataliz_m","qty":1,"min_quality":75,"reward":220},{"id":"d3_o2","client":"ООО «СтройПолимер»","product_id":"p_germetik_p","qty":1,"min_quality":70,"reward":170}]}
+{"day":3,"orders":[{"id":"d3_o1","client":"АО «МосМетиз»","product_id":"p_kataliz_m","qty":1,"min_quality":75,"reward":220,"forbid_reagent":"r_oksitin"},{"id":"d3_o2","client":"ООО «СтройПолимер»","product_id":"p_germetik_p","qty":1,"min_quality":70,"reward":170}]}

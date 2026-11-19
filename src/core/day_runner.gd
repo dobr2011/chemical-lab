@@ -260,6 +260,9 @@ func start_run(product_id: String) -> Dictionary:
 	var vessel := String(chain[0])
 	if vessel == "microreactor" and reactor_locked():
 		return {"ok": false, "error": "maintenance"}
+	var forbidden := _forbidden_for(product_id)
+	if forbidden != "" and flask.has_reagent(forbidden):
+		return {"ok": false, "error": "forbidden", "reagent": forbidden}
 	var base := OrderEvaluator.base_window_for(product, vessel)
 	if base.is_empty():
 		return {"ok": false, "error": "no_window"}
@@ -280,6 +283,16 @@ func start_run(product_id: String) -> Dictionary:
 	}
 	flask.clear()  # смесь выгружена в прибор
 	return {"ok": true, "window": pending_run["window"], "seconds": pending_run["seconds"], "q1": q1, "vessel": vessel}
+
+
+## Реагент, запрещённый открытым заказом на этот продукт ("" — без запрета).
+func _forbidden_for(product_id: String) -> String:
+	for o: Dictionary in orders:
+		if String(o["status"]) == "taken" and String(o["product_id"]) == product_id:
+			var f := String(o.get("forbid_reagent", ""))
+			if not f.is_empty():
+				return f
+	return ""
 
 
 ## Сообщить долю времени в окне текущей ступени. Цепочка — вернёт next с новым окном.
@@ -349,7 +362,13 @@ func close_batch() -> Dictionary:
 			var rep_delta := 0
 			if passed:
 				o["status"] = "done"
-				money += float(o["reward"]) * float(o["qty"])
+				var pay := float(o["reward"]) * float(o["qty"])
+				# Премия за безупречное качество (rules.quality.bonus_threshold)
+				var bonus := 0.0
+				if quality >= int(_rule("quality.bonus_threshold", 95.0)):
+					bonus = pay * float(_rule("quality.bonus_mult", 0.25))
+					money += bonus
+				money += pay
 				closed_orders += 1
 				rep_delta = int(_rule("reputation.pass_order", 5))
 			else:
@@ -358,6 +377,8 @@ func close_batch() -> Dictionary:
 				rep_delta = int(_rule("reputation.fail_order", -20))
 			reputation += rep_delta
 			log.append({"text": "%s: %s — качество %d%% (нужно ≥%d)" % [String(o["client"]), String(o["id"]), quality, minq], "kind": "ok" if passed else "fail", "order_id": String(o["id"]), "passed": passed, "quality": quality})
+			if passed and int(batch.get("quality", 0)) >= int(_rule("quality.bonus_threshold", 95.0)):
+				log.append({"text": "Премия за безупречное качество: +%.0f ₽" % (float(o["reward"]) * float(o["qty"]) * float(_rule("quality.bonus_mult", 0.25))), "kind": "bonus"})
 			var res := {"ok": true, "order_id": String(o["id"]), "passed": passed, "quality": quality, "rep_delta": rep_delta, "free": false}
 			batch = {}
 			return res

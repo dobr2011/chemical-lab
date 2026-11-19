@@ -205,7 +205,7 @@ static func recipes(arr: Variant, products: Dictionary, reagents: Dictionary, er
 
 
 ## --- День заказов: {"day":..,"orders":[..]} -> словарь дня ---
-static func orders(obj: Variant, fname: String, products: Dictionary, errors: Array) -> Dictionary:
+static func orders(obj: Variant, fname: String, products: Dictionary, reagents: Dictionary, errors: Array) -> Dictionary:
 	if not (obj is Dictionary):
 		_fail(errors, "%s: корень не объект" % fname)
 		return {}
@@ -227,6 +227,12 @@ static func orders(obj: Variant, fname: String, products: Dictionary, errors: Ar
 		if not products.has(pid):
 			_fail(errors, "%s: неизвестный продукт '%s'" % [where, pid])
 			continue
+		var forbid := ""
+		if e.has("forbid_reagent"):
+			forbid = str_field(e, "forbid_reagent", where, errors)
+			if not forbid.is_empty() and not reagents.has(forbid):
+				_fail(errors, "%s: forbid_reagent '%s' неизвестен" % [where, forbid])
+				forbid = ""
 		out["orders"].append({
 			"id": id,
 			"client": str_field(e, "client", where, errors),
@@ -234,6 +240,7 @@ static func orders(obj: Variant, fname: String, products: Dictionary, errors: Ar
 			"qty": int(num_field(e, "qty", 1.0, 99.0, where, errors, true, 1.0)),
 			"min_quality": int(num_field(e, "min_quality", 0.0, 100.0, where, errors, true, 60.0)),
 			"reward": num_field(e, "reward", 0.0, 100000.0, where, errors, true, 100.0),
+			"forbid_reagent": forbid,
 			"status": "offered",
 			"quality": 0,
 		})
@@ -387,8 +394,17 @@ static func rules(obj: Variant, errors: Array) -> Dictionary:
 				else:
 					_fail(errors, "rules.%s.%s: не число/строка" % [key, k2])
 			out[String(key)] = inner
+		elif v is Array:
+			# Массивы строк (например, clients) — сохраняем как есть, но проверяем элементы
+			var arr: Array = []
+			for item: Variant in v:
+				if item is String and not (item as String).is_empty():
+					arr.append(item)
+				else:
+					_fail(errors, "rules.%s: элемент массива не строка" % key)
+			out[String(key)] = arr
 		elif _is_num(v) or (v is String):
 			out[String(key)] = v
 		else:
-			_fail(errors, "rules.%s: не число/строка/объект" % key)
+			_fail(errors, "rules.%s: не число/строка/объект/массив" % key)
 	return out

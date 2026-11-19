@@ -135,7 +135,7 @@ func _load_orders_file(path: String, fname: String) -> void:
 	if data == null:
 		last_errors.append("Не удалось прочитать/распарсить: %s" % path)
 		return
-	var day := DBValidate.orders(data, fname, products, last_errors)
+	var day := DBValidate.orders(data, fname, products, reagents, last_errors)
 	if day.is_empty():
 		return
 	days[int(day["day"])] = day

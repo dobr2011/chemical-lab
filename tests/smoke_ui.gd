@@ -249,6 +249,32 @@ func _run() -> void:
 	room.start_day()
 	check(room.runner.day == 1 and GameState.worker_id == 1 and room.runner.reputation == 50, "сброс в исходное состояние")
 
+	# Автосейв: запись, восстановление, удаление
+	GameState.day = 3
+	GameState.reputation = 62
+	GameState.equipment_level = 1
+	GameState.stocks = {"r_lumenit": 12.0}
+	GameState.save()
+	check(GameState.has_save(), "автосейв записан в user://")
+	GameState.reputation = 50
+	GameState.equipment_level = 0
+	GameState.load_save()
+	check(GameState.reputation == 62 and GameState.day == 3 and GameState.equipment_level == 1, "сейв восстановил день/репутацию/посуду")
+	check(absf(float(GameState.stocks.get("r_lumenit", 0.0)) - 12.0) < 0.01, "сейв восстановил остатки бутылей")
+	GameState.delete_save()
+	check(not GameState.has_save(), "сейв удалён")
+
+	# Бессрочная практика: дни после 5-го генерируются из данных
+	GameState.reset_all()
+	GameState.endless = true
+	GameState.day = 6
+	room.start_day()
+	check(room.runner.day == 6, "день 6 в практике")
+	check(room.runner.orders.size() >= 1 and room.runner.orders.size() <= 3, "сгенерировано 1–3 заказа (%d)" % room.runner.orders.size())
+	check(room.hud._money.text.begins_with("₽"), "HUD показывает заработок (%s)" % room.hud._money.text)
+	GameState.reset_all()
+	room.start_day()
+
 	# Титульный экран строится
 	var menu: MenuScreen = (load("res://scenes/menu.tscn") as PackedScene).instantiate() as MenuScreen
 	add_child(menu)

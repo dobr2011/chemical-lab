@@ -315,6 +315,12 @@ func _update_target_info() -> void:
 		alt_label.text = ""
 		return
 	var sb := "Цель: pH %s · реактивность %s" % ["%.1f" % float(product["target_ph"]), "%.1f" % float(product["target_reactivity"])]
+	# Запрещённый реагент открытого заказа на этот продукт
+	for o: Dictionary in runner.taken_open():
+		if String(o["product_id"]) == selected_product_id:
+			var forbid := String(o.get("forbid_reagent", ""))
+			if not forbid.is_empty():
+				sb += "\n⚠ заказ строго без %s" % DB.get_reagent(forbid).get("name", forbid)
 	var alt := _alt_recipe_summary()
 	if not alt.is_empty():
 		sb += "\nБез Окситина: %s" % alt

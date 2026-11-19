@@ -5,9 +5,11 @@
   "base_jitter_ml": 0.8,
   "time_cost": {"pour_min": 10, "drain_min": 15, "microreactor_min": 60, "autoclave_min": 90, "book_min": 5, "send_min": 5},
   "reputation": {"start": 50, "pass_order": 5, "fail_order": -20, "reject_order": -5, "warning_below": 40, "upgrade_above": 80, "fired_after_warnings": 2},
-  "quality": {"w1": 0.7, "w2": 0.3},
+  "quality": {"w1": 0.7, "w2": 0.3, "bonus_threshold": 95, "bonus_mult": 0.25},
   "window": {"lo_mult": 0.6, "hi_mult": 0.8},
   "upgrade_shift": {"min_quality_bonus": 5, "radius_mult": 0.85},
   "run_seconds": 8,
-  "fail_rep_floor": 0
+  "fail_rep_floor": 0,
+  "clients": ["ООО «АгроТара»", "ООО «СтройПолимер»", "АО «МосМетиз»", "ИП ХимТорг", "ТД «БытХим Плюс»", "ООО «ХимТрейд»", "АНО «Наука Впрок»"],
+  "endless": {"first_day": 6, "min_quality_base": 60, "min_quality_step": 2, "min_quality_cap": 90, "reward_base": 150, "reward_rand": 100}
 }

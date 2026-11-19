@@ -14,10 +14,14 @@ var stocks := {}                 # остатки реагентов между 
 var pending_upgrade := false
 var last_summary: Dictionary = {}
 var day_start_snapshot := {"rep": 50, "warnings": 0}
+var endless := false
 var stats := {"money": 0.0, "orders_done": 0, "orders_failed": 0, "fired_count": 0, "runs_done": 0, "days_played": 0}
+
+const SAVE_PATH := "user://save.cfg"
 
 
 ## Собрать Runner на текущий день из DB + сохранённого состояния.
+## В «бессрочной практике» (дни после данных) заказы генерирует OrderGen.
 func build_runner() -> DayRunner:
 	day_start_snapshot = {"rep": reputation, "warnings": warnings}
 	var runner := DayRunner.new()
@@ -25,6 +29,10 @@ func build_runner() -> DayRunner:
 	var orders: Array = []
 	if not day_data.is_empty():
 		orders = (day_data["orders"] as Array).duplicate(true)
+	elif endless:
+		orders = OrderGen.generate(day, DB.products, DB.reagents, DB.recipes_by_product,
+			DB.rules.get("clients", []), DB.rules, difficulty_shift,
+			int(DB.rule("upgrade_shift.min_quality_bonus", 5.0)))
 	var charges := 0
 	if autodoser_unlocked:
 		charges = autodoser_charges_left
@@ -81,6 +89,14 @@ func finish_day(summary: Dictionary) -> void:
 		autodoser_charges_left = DB.autodoser_charges()
 	day += 1
 	EventBus.worker_changed.emit(worker_id)
+	save()
+
+
+## Включить «бессрочную практику»: дни после демо генерируются OrderGen-ом.
+func start_endless() -> void:
+	endless = true
+	day = maxi(day, int(DB.rule("endless.first_day", 6.0)))
+	pending_upgrade = false
 
 
 ## Взять апгрейд (после дня с репутацией ≥80, §4.6).
@@ -108,7 +124,7 @@ func restart_day() -> void:
 	pending_upgrade = false
 
 
-## Полный рестарт демо (из титульного меню).
+## Полный рестарт демо (из титульного меню) — удаляет автосейв.
 func reset_all() -> void:
 	day = 1
 	reputation = int(DB.rule("reputation.start", 50.0))
@@ -121,7 +137,56 @@ func reset_all() -> void:
 	stocks = {}
 	pending_upgrade = false
 	last_summary = {}
+	endless = false
 	stats = {"money": 0.0, "orders_done": 0, "orders_failed": 0, "fired_count": 0, "runs_done": 0, "days_played": 0}
+	delete_save()
+
+
+# --- Автосейв между днями (user://save.cfg) ---
+func save() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("state", "day", day)
+	cfg.set_value("state", "reputation", reputation)
+	cfg.set_value("state", "worker_id", worker_id)
+	cfg.set_value("state", "warnings", warnings)
+	cfg.set_value("state", "equipment_level", equipment_level)
+	cfg.set_value("state", "autodoser_unlocked", autodoser_unlocked)
+	cfg.set_value("state", "autodoser_charges_left", autodoser_charges_left)
+	cfg.set_value("state", "difficulty_shift", difficulty_shift)
+	cfg.set_value("state", "endless", endless)
+	cfg.set_value("state", "stocks", stocks)
+	cfg.set_value("state", "stats", stats)
+	cfg.save(SAVE_PATH)
+
+
+func load_save() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	day = int(cfg.get_value("state", "day", 1))
+	reputation = int(cfg.get_value("state", "reputation", 50))
+	worker_id = int(cfg.get_value("state", "worker_id", 1))
+	warnings = int(cfg.get_value("state", "warnings", 0))
+	equipment_level = int(cfg.get_value("state", "equipment_level", 0))
+	autodoser_unlocked = bool(cfg.get_value("state", "autodoser_unlocked", false))
+	autodoser_charges_left = int(cfg.get_value("state", "autodoser_charges_left", 0))
+	difficulty_shift = int(cfg.get_value("state", "difficulty_shift", 0))
+	endless = bool(cfg.get_value("state", "endless", false))
+	var loaded_stocks: Variant = cfg.get_value("state", "stocks", {})
+	if loaded_stocks is Dictionary:
+		stocks = (loaded_stocks as Dictionary).duplicate(true)
+	var loaded_stats: Variant = cfg.get_value("state", "stats", {})
+	if loaded_stats is Dictionary:
+		stats = (loaded_stats as Dictionary).duplicate(true)
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func delete_save() -> void:
+	if has_save():
+		DirAccess.remove_absolute(SAVE_PATH)
 
 
 func worker_name() -> String:

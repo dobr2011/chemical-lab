@@ -45,6 +45,9 @@ func _refresh() -> void:
 		row.add_child(hbox)
 		var product := DB.get_product(String(o["product_id"]))
 		var text := "%s\n%s ×%d · кач. ≥%d · оплата %d ₽" % [o["client"], String(product.get("name", "?")), int(o["qty"]), int(o["min_quality"]), int(o["reward"])]
+		var forbid := String(o.get("forbid_reagent", ""))
+		if not forbid.is_empty():
+			text += "\n⚠ строго без %s (иначе брак)" % DB.get_reagent(forbid).get("name", forbid)
 		var lbl := Label.new()
 		lbl.text = text
 		lbl.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
