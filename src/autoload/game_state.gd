@@ -13,11 +13,13 @@ var difficulty_shift := 0        # «клиенты строже» за кажд
 var stocks := {}                 # остатки реагентов между днями (id -> мл)
 var pending_upgrade := false
 var last_summary: Dictionary = {}
+var day_start_snapshot := {"rep": 50, "warnings": 0}
 var stats := {"money": 0.0, "orders_done": 0, "orders_failed": 0, "fired_count": 0, "runs_done": 0, "days_played": 0}
 
 
 ## Собрать Runner на текущий день из DB + сохранённого состояния.
 func build_runner() -> DayRunner:
+	day_start_snapshot = {"rep": reputation, "warnings": warnings}
 	var runner := DayRunner.new()
 	var day_data := DB.day_data(day)
 	var orders: Array = []
@@ -95,6 +97,14 @@ func take_upgrade(upgrade_id: String) -> void:
 
 ## Отказ от апгрейда (выбор не обязан улучшать).
 func skip_upgrade() -> void:
+	pending_upgrade = false
+
+
+## Начать текущий день заново: состояние как на утро того же дня.
+func restart_day() -> void:
+	reputation = int(day_start_snapshot.get("rep", reputation))
+	warnings = int(day_start_snapshot.get("warnings", warnings))
+	stocks = {}
 	pending_upgrade = false
 
 

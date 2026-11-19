@@ -13,8 +13,20 @@ var fill := UITheme.PANEL
 var border := UITheme.TEXT_WARM
 var hover_border := UITheme.ACCENT
 var disabled := false
+var highlight := false
 var _hover := false
 var _label: Label
+
+
+## Подсветка от туториала/скриптов (мигающая янтарная рамка).
+func set_highlight(p_on: bool) -> void:
+	highlight = p_on
+	queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if highlight:
+		queue_redraw()  # анимация пульсации рамки
 
 
 ## Задать полигон в локальных координатах (0,0 — верхний левый угол зоны).
@@ -95,3 +107,7 @@ func _draw() -> void:
 	if _hover and not disabled:
 		# внутренняя янтарная рамка-акцент
 		draw_rect(Rect2(Vector2.ZERO, size), Color(UITheme.ACCENT, 0.08), true)
+	if highlight:
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 250.0)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(UITheme.ACCENT, 0.10 + 0.10 * pulse), true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(UITheme.ACCENT, 0.7), false, 2.0)

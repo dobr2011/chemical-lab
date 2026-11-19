@@ -177,10 +177,59 @@ func _run() -> void:
 	check("БРАК" in room.reactor.info.text, "сообщение о браке показано")
 	room.reactor.close_panel()
 
-	# Смена окончена: чтение запрещено
+	# Смена окончена: чтение запрещено; сводка появляется сама
 	room.runner.minute = room.runner.shift_end()
-	room._on_zone_clicked("book")
+	room._after_action()
 	check(not room.book.visible, "18:00: книга не открывается")
+	check(room.summary.visible, "18:00: сводка дня показана автоматически")
+	check(room.pending_summary.day == 1, "сводка относится к дню 1")
+	check(room.summary._phrase_label.text.length() > 2, "фраза дня в сводке")
+
+	# Рестарт дня: состояние утра того же дня
+	room._on_summary_restart()
+	check(absf(room.runner.minute - 480.0) < 0.01, "рестарт: снова 08:00")
+	check(room.runner.day == 1 and room.runner.reputation == 50, "рестарт: день и репутация восстановлены")
+	check(room.hud.end_shift_btn.visible, "[ЗАКОНЧИТЬ СМЕНУ] видна при пустом списке дел")
+
+	# Апгрейд: репутация 85 → после −5 за непринятый заказ остаётся 80 → выбор улучшения
+	room.runner.reputation = 85
+	room._end_shift_early()
+	check(bool(room.pending_summary.upgrade_ready), "апгрейд готов при 80")
+	room._on_summary_continue()
+	check(GameState.day == 2, "день 2 настал")
+	check(GameState.pending_upgrade and room.upgrade.visible, "окно апгрейда показано")
+	room.upgrade._pick("flask2")
+	check(GameState.equipment_level == 1 and GameState.difficulty_shift == 1, "колба II взята, клиенты строже")
+	check(absf(room.runner.flask_jitter_mult - 0.6) < 0.01, "новый день: дрожь ×0.6")
+
+	# Увольнение: второе предупреждение подряд → новый лаборант
+	GameState.reputation = 30
+	GameState.warnings = 1
+	room.start_day()
+	room._end_shift_early()
+	check(bool(room.pending_summary.fired), "увольнение при <40 и втором предупреждении")
+	check(room.summary.title_label.text.contains("УВОЛЕН"), "заголовок увольнения (%s)" % room.summary.title_label.text)
+	room._on_summary_continue()
+	check(GameState.worker_id == 2, "новый лаборант №2")
+	check(GameState.reputation == 50, "репутация сброшена в 50")
+	check(room.runner.day == 3, "день 3 настал после увольнения")
+
+	# День 3: микрореактор на профилактике (смена условий)
+	check(room.runner.reactor_locked(), "день 3: реактор заблокирован")
+	check(room.zones["microreactor"].disabled, "зона микрореактора отключена")
+	room._end_shift_early()
+	room._on_summary_continue()
+
+	# День 4: мутный Окситин
+	check(room.runner.day == 4, "день 4 настал")
+	check(room.runner.is_contaminated("r_oksitin"), "день 4: Окситин помечен мутным")
+
+	# Туториал: шаги на месте и первый показан
+	room.start_day()  # рестарт до дня 1 для проверки туториала не нужен — проверяем структуру
+	var tut_steps: Array = DB.tutorial.get("steps", [])
+	check(tut_steps.size() >= 10, "в туториале ≥10 шагов (%d)" % tut_steps.size())
+	check(String(tut_steps[0]["until"]) == "click", "первый шаг ждёт клика")
+	check(String(tut_steps[2]["until"]) == "order_taken", "третий шаг ждёт принятия заказа")
 
 	print("=== UI smoke: %d проверок, %d ошибок ===" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)

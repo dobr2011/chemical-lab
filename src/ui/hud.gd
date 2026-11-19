@@ -2,11 +2,14 @@
 class_name HUD
 extends Control
 
+signal end_shift_requested
+
 var _day_time: Label
 var _rep: Label
 var _order: Label
 var _hint: PanelContainer
 var _hint_label: Label
+var end_shift_btn: Button
 
 
 func _ready() -> void:
@@ -36,6 +39,15 @@ func _ready() -> void:
 	_order = _make_label(UITheme.FONT_SIZE)
 	_order.add_theme_color_override("font_color", UITheme.TERMINAL_GREEN)
 	row.add_child(_order)
+	end_shift_btn = Button.new()
+	end_shift_btn.text = "[ ЗАКОНЧИТЬ СМЕНУ ]"
+	end_shift_btn.flat = true
+	end_shift_btn.focus_mode = Control.FOCUS_NONE
+	end_shift_btn.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
+	end_shift_btn.add_theme_color_override("font_color", UITheme.ACCENT)
+	end_shift_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	end_shift_btn.pressed.connect(func() -> void: AudioBus.play("click"); end_shift_requested.emit())
+	row.add_child(end_shift_btn)
 
 	# --- Нижняя подсказка ---
 	_hint = PanelContainer.new()
@@ -75,6 +87,9 @@ func refresh(runner: DayRunner) -> void:
 	_day_time.text = "ДЕНЬ %d · %s" % [runner.day, runner.clock_string()]
 	_rep.text = "РЕПУТАЦИЯ %d" % runner.reputation
 	_order.text = _order_text(runner)
+	# Смену можно закончить досрочно, если всё взятое закрыто и приборы свободны
+	end_shift_btn.visible = runner.taken_open().is_empty() and runner.batch.is_empty() \
+		and runner.pending_run.is_empty() and not runner.is_day_over()
 
 
 func _order_text(runner: DayRunner) -> String:
