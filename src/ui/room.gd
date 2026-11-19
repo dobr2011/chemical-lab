@@ -15,6 +15,7 @@ var hud: HUD
 var dialogue: DialogueBox
 var book: BookOverlay
 var terminal: TerminalOverlay
+var mixing: MixingOverlay
 var zones: Dictionary = {}  # zone_id -> ZoneButton
 var book_tex: Texture2D
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	_build_overlays()
 	runner = GameState.build_runner()
 	terminal.set_runner(runner)
+	mixing.set_runner(runner)
 	_refresh_all()
 	_greet()
 
@@ -68,6 +70,9 @@ func _build_overlays() -> void:
 	ui.add_child(book)
 	terminal = (load("res://scenes/terminal.tscn") as PackedScene).instantiate() as TerminalOverlay
 	ui.add_child(terminal)
+	mixing = (load("res://scenes/mixing.tscn") as PackedScene).instantiate() as MixingOverlay
+	ui.add_child(mixing)
+	EventBus.mixture_changed.connect(func() -> void: queue_redraw())
 
 
 func _greet() -> void:
@@ -158,10 +163,8 @@ func _open_table() -> void:
 	if runner.is_day_over():
 		dialogue.show_line("Смена окончена. Стол молчит и осуждает.")
 		return
-	if runner.flask.is_empty():
-		dialogue.show_line("Стол: колба и штатив. Смешивание появится, когда будет что наливать. Пока примите заказ на терминале.")
-		return
-	dialogue.show_line("Смесь уже в колбе — несите её в микрореактор или автоклав.")
+	mixing.set_runner(runner)
+	mixing.open()
 
 
 func _open_device() -> void:

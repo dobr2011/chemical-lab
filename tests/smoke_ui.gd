@@ -90,6 +90,43 @@ func _run() -> void:
 	room._on_zone_hover("table", false)
 	check(room.hud._hint_label.text == room.DEFAULT_HINT, "hover снят: дефолтная подсказка")
 
+	# Смешивание: налив зажатием ЛКМ с дрожью сопла
+	room._open_table()
+	check(room.mixing.visible, "стол-оверлей открылся кликом")
+	room.mixing.jitter_override = 0.0
+	room.mixing._begin_pour("r_gydrolit")
+	for i: int in 3:
+		room.mixing._pour_tick(1.0 / 3.0)
+	check(absf(room.runner.flask.amount_of("r_gydrolit") - 12.0) < 0.05, "налив 12 мл/с: 12 мл за 3 тика (%s)" % str(room.runner.flask.amount_of("r_gydrolit")))
+	room.mixing.jitter_override = 0.0
+	room.mixing._end_pour()
+	room.mixing._begin_pour("r_lumenit")
+	room.mixing._pour_tick(1.0)
+	room.mixing._pour_tick(0.25)
+	room.mixing.jitter_override = 0.0
+	room.mixing._end_pour()
+	room.mixing._begin_pour("r_neitrozin")
+	room.mixing._pour_tick(0.5)
+	room.mixing._pour_tick(1.0 / 3.0)
+	room.mixing.jitter_override = 0.0
+	room.mixing._end_pour()
+	check(absf(room.runner.flask.amount_of("r_lumenit") - 15.0) < 0.05, "Люменит 15 мл по рецепту (%s)" % str(room.runner.flask.amount_of("r_lumenit")))
+	check(absf(room.runner.flask.amount_of("r_neitrozin") - 10.0) < 0.05, "Нейтрозин 10 мл по рецепту (%s)" % str(room.runner.flask.amount_of("r_neitrozin")))
+	check(room.mixing.q1_label.text.contains("Чистота"), "q1 виден (%s)" % room.mixing.q1_label.text)
+	check(room.mixing.trail.size() > 5, "тропинка на карте спектра рисуется")
+	# Отрицательная дрожь: часть реагента теряется
+	room.mixing.jitter_override = -0.5
+	room.mixing._begin_pour("r_neitrozin")
+	room.mixing._pour_tick(0.5)
+	room.mixing.jitter_override = -0.5
+	room.mixing._end_pour()
+	check(room.runner.flask.amount_of("r_neitrozin") < 15.6, "отрицательная дрожь отняла мл (%s)" % str(room.runner.flask.amount_of("r_neitrozin")))
+	# Слив: колба пуста, реагенты потеряны
+	room.mixing._drain()
+	check(room.runner.flask.is_empty(), "слив очистил колбу")
+	room.mixing.close_panel()
+	check(not room.mixing.visible, "стол закрылся")
+
 	# Смена окончена: чтение запрещено
 	room.runner.minute = room.runner.shift_end()
 	room._on_zone_clicked("book")

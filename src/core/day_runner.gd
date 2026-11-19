@@ -106,6 +106,10 @@ func pour_jitter() -> float:
 	return float(worker.get("pour_jitter", 1.0)) * flask_jitter_mult * _rule("base_jitter_ml", 0.8)
 
 
+func pour_rate() -> float:
+	return _rule("pour_ml_per_sec", 12.0)
+
+
 # --- Заказы ---
 func find_order(id: String) -> Dictionary:
 	for o: Dictionary in orders:
@@ -194,6 +198,20 @@ func pour_ml(reagent_id: String, ml: float) -> float:
 	stocks[reagent_id] = avail - give
 	flask.add(reagent_id, give)
 	return give
+
+
+## Отобрать мл из колбы (дрожь сопла: реагент теряется, запас уже списан).
+func remove_ml(reagent_id: String, ml: float) -> float:
+	if flask.is_empty():
+		return 0.0
+	var have := flask.amount_of(reagent_id)
+	var take := minf(maxf(0.0, ml), have)
+	if take <= EPS:
+		return 0.0
+	flask.contents[reagent_id] = have - take
+	if flask.contents[reagent_id] <= EPS:
+		flask.contents.erase(reagent_id)
+	return take
 
 
 ## Слить смесь: реагенты потеряны, время −15 мин (§4.3).
