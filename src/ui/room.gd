@@ -40,7 +40,9 @@ func _ready() -> void:
 	add_child(art)
 	ui = Control.new()
 	ui.name = "UI"
-	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Control под Node2D не анкорится к viewport — задаём размер явно
+	ui.position = Vector2.ZERO
+	ui.size = get_viewport_rect().size
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.theme = UITheme.build()
 	add_child(ui)
@@ -89,7 +91,7 @@ func _build_overlays() -> void:
 	hud = HUD.new()
 	hud.name = "HUD"
 	ui.add_child(hud)
-	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.show_hint(DEFAULT_HINT)
 	hud.end_shift_requested.connect(_end_shift_early)
 	dialogue = DialogueBox.new()

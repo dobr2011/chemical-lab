@@ -7,7 +7,8 @@ signal all_finished
 signal line_shown(text: String)
 
 const CHARS_PER_SEC := 30.0
-const BLIP_EVERY := 2  # blip раз в N печатных символов
+const BLIP_EVERY := 4  # blip раз в N печатных символов (реже = не назойливо)
+const BLIP_VOLUME_DB := -14.0
 
 var _panel: PanelContainer
 var _label: Label
@@ -26,7 +27,7 @@ func _ready() -> void:
 	custom_minimum_size = UITheme.DIALOG_SIZE
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", UITheme.make_box_style(Color.BLACK, UITheme.TEXT_WARM))
-	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_panel)
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -79,7 +80,9 @@ func _process(delta: float) -> void:
 			_blip_count += fresh
 			if _blip_count >= BLIP_EVERY:
 				_blip_count = 0
-				AudioBus.blip()
+				var ch := _label.text.substr(clampi(vis - 1, 0, _label.text.length() - 1), 1)
+				if ch != " " and ch != "." and ch != ",":
+					AudioBus.play("blip", BLIP_VOLUME_DB, randf_range(0.94, 1.06))
 		if vis >= total:
 			_typing = false
 			_arrow.visible = true

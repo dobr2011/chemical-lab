@@ -24,7 +24,7 @@ var autodoser_btn: Button
 
 
 func _init() -> void:
-	panel_size = Vector2(1180, 640)
+	panel_size = Vector2(1120, 640)
 	closed.connect(func() -> void: AudioBus.stop_loop("pour"))
 
 
@@ -69,12 +69,12 @@ func _build_body(root: VBoxContainer) -> void:
 	q1_label = add_label(right, "", UITheme.FONT_SIZE, UITheme.TERMINAL_GREEN)
 	alt_label = add_label(right, "", UITheme.FONT_SIZE_SMALL, Color("#ff8ab0"))
 	alt_label.custom_minimum_size = Vector2(380, 56)
-	var btn_row := HBoxContainer.new()
-	btn_row.add_theme_constant_override("separation", 10)
-	add_button(btn_row, "[ СЛИТЬ ]", _drain).add_theme_color_override("font_color", UITheme.DANGER)
-	autodoser_btn = add_button(btn_row, "[ АВТОДОЗАТОР ]", _use_autodoser, true)
-	add_button(btn_row, "[ ГОТОВО ]", close_panel)
-	right.add_child(btn_row)
+	var btn_col := VBoxContainer.new()
+	btn_col.add_theme_constant_override("separation", 4)
+	add_button(btn_col, "[ СЛИТЬ ]", _drain).add_theme_color_override("font_color", UITheme.DANGER)
+	autodoser_btn = add_button(btn_col, "[ АВТОДОЗАТОР ]", _use_autodoser, true)
+	add_button(btn_col, "[ ГОТОВО ]", close_panel)
+	right.add_child(btn_col)
 	cols.add_child(right)
 
 

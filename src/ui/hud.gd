@@ -15,7 +15,7 @@ var end_shift_btn: Button
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# --- Верхняя полоса ---
 	var top := PanelContainer.new()
@@ -41,6 +41,7 @@ func _ready() -> void:
 	row.add_child(_money)
 	_order = _make_label(UITheme.FONT_SIZE)
 	_order.add_theme_color_override("font_color", UITheme.TERMINAL_GREEN)
+	_order.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(_order)
 	end_shift_btn = Button.new()
 	end_shift_btn.text = "[ ЗАКОНЧИТЬ СМЕНУ ]"

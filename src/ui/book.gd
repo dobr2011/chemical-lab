@@ -22,20 +22,20 @@ func _init() -> void:
 
 
 func _build_body(root: VBoxContainer) -> void:
-	# Разворот книги как подложка
+	# Панель прозрачна: подложкой служит арт разворота книги
+	var transparent := StyleBoxEmpty.new()
+	panel.add_theme_stylebox_override("panel", transparent)
+	# Разворот книги как подложка (первый ребёнок панели = рисуется под текстом)
 	if ResourceLoader.exists(BOOK_TEX):
 		var tex_rect := TextureRect.new()
 		tex_rect.name = "BookArt"
 		tex_rect.texture = load(BOOK_TEX)
 		tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tex_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tex_rect.offset_left = -60
-		tex_rect.offset_top = -34
-		tex_rect.offset_right = 60
-		tex_rect.offset_bottom = 34
+		tex_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_child(tex_rect)
+		panel.move_child(tex_rect, 0)
 	var head := HBoxContainer.new()
 	_prev_btn = Button.new()
 	_prev_btn.text = "[ < ]"
