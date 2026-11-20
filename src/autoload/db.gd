@@ -29,6 +29,7 @@ var workers: Array = []
 var flask_levels: Dictionary = {}
 var autodoser: Dictionary = {}
 var phrases: Dictionary = {}
+var book_pages: Array = []
 var events_by_day: Dictionary = {}
 var tutorial: Dictionary = {}
 var rules: Dictionary = DEFAULT_RULES.duplicate(true)
@@ -45,7 +46,7 @@ func load_dir(dir: String = DATA_DIR, mode: String = "reset") -> void:
 	if mode == "reset":
 		_clear_all()
 		last_errors = []
-	var known := ["reagents.json", "products.json", "recipes.json", "rules.json", "workers.json", "equipment.json", "phrases.json", "events.json", "tutorial.json"]
+	var known := ["reagents.json", "products.json", "recipes.json", "rules.json", "workers.json", "equipment.json", "phrases.json", "book.json", "events.json", "tutorial.json"]
 	for fname: String in known:
 		_load_file(dir.path_join(fname), fname, fname in REQUIRED_FILES)
 	var files := _list_json(dir)
@@ -66,6 +67,7 @@ func _clear_all() -> void:
 	flask_levels = {}
 	autodoser = {}
 	phrases = {}
+	book_pages = []
 	events_by_day = {}
 	tutorial = {}
 	rules = DEFAULT_RULES.duplicate(true)
@@ -122,12 +124,36 @@ func _load_file(path: String, fname: String, required: bool) -> void:
 				autodoser = eq["autodoser"]
 		"phrases.json":
 			phrases.merge(DBValidateMeta.phrases(data, last_errors))
+		"book.json":
+			_load_book(data)
 		"events.json":
 			_index_events(DBValidateMeta.events(data, reagents, last_errors))
 		"tutorial.json":
 			tutorial = DBValidateMeta.tutorial(data, last_errors)
 		_:
 			_load_orders_file(path, fname)
+
+
+## Страницы гайда справочника: [{"title": str, "lines": [str]}], битые пропускаем.
+func _load_book(data: Variant) -> void:
+	if not (data is Dictionary) or not ((data as Dictionary).get("pages", []) is Array):
+		last_errors.append("book.json: нет массива pages")
+		return
+	for i: int in ((data as Dictionary)["pages"] as Array).size():
+		var p: Variant = ((data as Dictionary)["pages"] as Array)[i]
+		if not (p is Dictionary):
+			continue
+		var title := String((p as Dictionary).get("title", ""))
+		var lines: Array = []
+		var raw_lines: Variant = (p as Dictionary).get("lines", [])
+		if raw_lines is Array:
+			for l: Variant in raw_lines:
+				if l is String and not (l as String).is_empty():
+					lines.append(l)
+		if title.is_empty() or lines.is_empty():
+			last_errors.append("book.json: страница %d без заголовка/строк — пропущена" % i)
+			continue
+		book_pages.append({"title": title, "lines": lines})
 
 
 func _load_orders_file(path: String, fname: String) -> void:

@@ -235,6 +235,12 @@ func read_book() -> void:
 	spend_minutes(_rule("time_cost.book_min", 5.0))
 
 
+## Взглянуть на доску рецептов: −3 мин.
+func read_board() -> void:
+	book_reads += 1
+	spend_minutes(_rule("time_cost.board_min", 3.0))
+
+
 ## Заряд автодозатора: UI сам нальёт точно до цели без дрожи.
 func use_autodoser() -> bool:
 	if autodoser_left <= 0:

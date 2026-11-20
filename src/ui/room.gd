@@ -9,6 +9,7 @@ var ui: Control
 var hud: HUD
 var dialogue: DialogueBox
 var book: BookOverlay
+var board: BoardOverlay
 var terminal: TerminalOverlay
 var mixing: MixingOverlay
 var reactor: ReactorOverlay
@@ -22,7 +23,8 @@ var pending_summary: Dictionary = {}
 var summary_shown := false
 
 const ZONE_TIPS := {
-	"book": "Справочник Марка Семёновича: рецепты и карта спектра (чтение −5 мин)",
+	"book": "Справочник Марка Семёновича: как работают приборы (чтение −5 мин)",
+	"board": "Доска составов: рецепты всех продуктов (взгляд −3 мин)",
 	"terminal": "Терминал заказов: принять или посмотреть заявки",
 	"door": "Дверь: записки и события дня",
 	"window": "Окно во двор: созерцание бесплатно, время — нет",
@@ -107,6 +109,9 @@ func _build_overlays() -> void:
 	ui.add_child(dialogue)
 	book = (load("res://scenes/book.tscn") as PackedScene).instantiate() as BookOverlay
 	ui.add_child(book)
+	board = (load("res://scenes/board.tscn") as PackedScene).instantiate() as BoardOverlay
+	ui.add_child(board)
+	board.closed.connect(func() -> void: tutorial.notify("board_closed"))
 	terminal = (load("res://scenes/terminal.tscn") as PackedScene).instantiate() as TerminalOverlay
 	ui.add_child(terminal)
 	mixing = (load("res://scenes/mixing.tscn") as PackedScene).instantiate() as MixingOverlay
@@ -161,6 +166,7 @@ func _build_zones() -> void:
 	_add_zone("terminal", "ТЕРМИНАЛ ЗАКАЗОВ", _rect_points(Vector2(390, 140), Vector2(580, 310)))
 	_add_zone("microreactor", "МИКРОРЕАКТОР", _rect_points(Vector2(120, 290), Vector2(330, 500)))
 	_add_zone("pneumo", "ПНЕВМОПОЧТА", _rect_points(Vector2(820, 150), Vector2(910, 320)))
+	_add_zone("board", "ДОСКА СОСТАВОВ", _rect_points(Vector2(940, 140), Vector2(1110, 285)))
 	_add_zone("autoclave", "АВТОКЛАВ", _rect_points(Vector2(930, 300), Vector2(1120, 500)))
 	_add_zone("table", "РАБОЧИЙ СТОЛ", _rect_points(Vector2(360, 500), Vector2(920, 670)))
 	for zone: ZoneButton in zones.values():
@@ -189,10 +195,14 @@ func _on_zone_hover(id: String, hovered: bool) -> void:
 
 func _on_zone_clicked(id: String) -> void:
 	AudioBus.play("click")
+	tutorial.notify("click")  # туториал двигается от любого клика
 	match id:
 		"book":
 			_open_book()
+		"board":
+			_open_board()
 		"terminal":
+			dialogue.force_hide()
 			terminal.open()
 		"door":
 			_door_notes()
@@ -215,7 +225,19 @@ func _open_book() -> void:
 		return
 	runner.read_book()
 	EventBus.time_spent.emit(runner.minute)
+	dialogue.force_hide()
 	book.open()
+	hud.refresh(runner)
+
+
+func _open_board() -> void:
+	if runner.is_day_over():
+		dialogue.show_line("Смена окончена. Доска остаётся на завтра.")
+		return
+	runner.read_board()
+	EventBus.time_spent.emit(runner.minute)
+	dialogue.force_hide()
+	board.open()
 	hud.refresh(runner)
 
 
@@ -232,6 +254,7 @@ func _open_table() -> void:
 	if runner.is_day_over():
 		dialogue.show_line("Смена окончена. Стол молчит и осуждает.")
 		return
+	dialogue.force_hide()
 	mixing.set_runner(runner)
 	mixing.open()
 
@@ -246,6 +269,7 @@ func _open_device(vessel: String) -> void:
 	if runner.flask.is_empty() and runner.pending_run.is_empty() and runner.batch.is_empty():
 		dialogue.show_line("Прибор пуст: сначала подготовьте смесь на столе.")
 		return
+	dialogue.force_hide()
 	reactor.set_runner(runner)
 	reactor.open_for(vessel)
 
@@ -281,6 +305,7 @@ func _show_summary() -> void:
 	reactor.close_panel()
 	terminal.close_panel()
 	book.close_panel()
+	board.close_panel()
 	pending_summary = runner.end_day()
 	summary.show_summary(pending_summary)
 
@@ -312,3 +337,7 @@ func _refresh_all() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		hud.show_hint(DEFAULT_HINT)
+		# Клик мимо зон: докрутить/закрыть реплику диалога, двинуть туториал
+		if dialogue.consume_click():
+			tutorial.notify("click")
+			get_viewport().set_input_as_handled()

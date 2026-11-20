@@ -38,9 +38,14 @@ func _run() -> void:
 	await get_tree().process_frame
 
 	check(room.runner != null, "runner создан (автолоады работают)")
-	check(room.zones.size() == 8, "8 зон комнаты (%d)" % room.zones.size())
+	check(room.zones.size() == 9, "9 зон комнаты, включая доску составов (%d)" % room.zones.size())
 	check(room.hud != null and room.dialogue != null, "HUD и диалог построены")
 	check(room.dialogue.visible, "приветствие дня показано")
+
+	# Диалог: клики сквозь окно, продвижение любым кликом
+	check(room.dialogue.mouse_filter == Control.MOUSE_FILTER_IGNORE, "диалог не блокирует клики")
+	room.dialogue.force_hide()
+	check(not room.dialogue.visible, "диалог скрывается принудительно")
 
 	# Терминал: открыть, принять заказ, закрыть
 	room._on_zone_clicked("terminal")
@@ -52,14 +57,25 @@ func _run() -> void:
 	room.terminal.close_panel()
 	check(not room.terminal.visible, "терминал закрылся кнопкой [x]")
 
-	# Книга: чтение стоит 5 минут
+	# Доска составов: рецепты продуктов, чтение −3 мин
+	var tb := room.runner.minute
+	room._on_zone_clicked("board")
+	check(room.board.visible, "доска составов открылась кликом")
+	check(absf(room.runner.minute - tb - 3.0) < 0.01, "взгляд на доску −3 мин (%s)" % str(room.runner.minute - tb))
+	room.board.close_panel()
+	check(not room.board.visible, "доска закрылась")
+
+	# Книга-гайд: чтение −5 минут, страницы из data/book.json
 	var t0 := room.runner.minute
 	room._on_zone_clicked("book")
 	check(room.book.visible, "книга открылась")
 	check(absf(room.runner.minute - t0 - 5.0) < 0.01, "чтение −5 мин (%s)" % str(room.runner.minute - t0))
+	check(DB.book_pages.size() == 2, "гайд из data/book.json: 2 страницы (%d)" % DB.book_pages.size())
+	check(String(DB.book_pages[0]["lines"][0]).contains("Терминал"), "гайд начинается с терминала")
 	room.book._flip(1)
 	check(room.book._page == 1, "листание книги вперёд")
-	room.book._flip(-1)
+	room.book._flip(2)
+	check(room.book._page == 0, "листание зациклено")
 	room.book.close_panel()
 	check(not room.book.visible, "книга закрылась")
 
@@ -93,6 +109,7 @@ func _run() -> void:
 	# Смешивание: налив зажатием ЛКМ с дрожью сопла
 	room._open_table()
 	check(room.mixing.visible, "стол-оверлей открылся кликом")
+	room.mixing.simulate_hold = true  # эмуляция зажатой ЛКМ (страховка _process не мешает)
 	room.mixing.jitter_override = 0.0
 	room.mixing._begin_pour("r_gydrolit")
 	for i: int in 3:
@@ -121,6 +138,7 @@ func _run() -> void:
 	room.mixing.jitter_override = -0.5
 	room.mixing._end_pour()
 	check(room.runner.flask.amount_of("r_neitrozin") < 15.6, "отрицательная дрожь отняла мл (%s)" % str(room.runner.flask.amount_of("r_neitrozin")))
+	room.mixing.simulate_hold = false
 	# Слив: колба пуста, реагенты потеряны
 	room.mixing._drain()
 	check(room.runner.flask.is_empty(), "слив очистил колбу")
@@ -129,12 +147,14 @@ func _run() -> void:
 
 	# Полный core loop: налив рецепта -> реактор -> пневмопочта
 	room._open_table()
+	room.mixing.simulate_hold = true
 	var recipe: Dictionary = DB.main_recipe("p_luminal3")
 	for st: Dictionary in recipe["steps"]:
 		room.mixing._begin_pour(String(st["reagent"]))
 		room.mixing._pour_tick(float(st["ml"]) / room.runner.pour_rate())
 		room.mixing.jitter_override = 0.0
 		room.mixing._end_pour()
+	room.mixing.simulate_hold = false
 	room.mixing.close_panel()
 	room._open_device("microreactor")
 	check(room.reactor.visible, "реактор открылся кликом")
@@ -160,10 +180,12 @@ func _run() -> void:
 
 	# Брак: стрелка вне окна >3 с — партия потеряна
 	room._open_table()
+	room.mixing.simulate_hold = true
 	room.mixing._begin_pour("r_osnova0")
 	room.mixing._pour_tick(2.5)
 	room.mixing.jitter_override = 0.0
 	room.mixing._end_pour()
+	room.mixing.simulate_hold = false
 	room.mixing.close_panel()
 	room._open_device("microreactor")
 	room.reactor._launch("p_luminal3")

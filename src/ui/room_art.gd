@@ -10,11 +10,6 @@ const FLOOR := Color("#070b10")
 const SKY := Color("#101a30")
 
 var runner: DayRunner = null
-var book_tex: Texture2D = null
-
-
-func _ready() -> void:
-	book_tex = load("res://assets/img/book_button.png") as Texture2D
 
 
 func _draw() -> void:
@@ -27,6 +22,7 @@ func _draw() -> void:
 	_draw_terminal()
 	_draw_microreactor()
 	_draw_pneumo()
+	_draw_board()
 	_draw_autoclave()
 	_draw_table()
 
@@ -66,8 +62,12 @@ func _draw_shelf() -> void:
 	draw_rect(Rect2(84, 120, 18, 28), UITheme.LIQ_PURPLE, true)
 	draw_rect(Rect2(108, 126, 14, 22), UITheme.LIQ_CYAN, true)
 	draw_rect(Rect2(250, 180, 16, 28), UITheme.LIQ_PINK, true)
-	if book_tex != null:
-		draw_texture_rect(book_tex, Rect2(Vector2(150, 148), Vector2(72, 83)), false)
+	# Справочник — стопка книг-полигонов (янтарный корешок = «наша» книга)
+	draw_rect(Rect2(146, 158, 34, 50), Color("#1c2a3a"), true)
+	draw_rect(Rect2(150, 152, 26, 44), Color("#233650"), true)
+	draw_rect(Rect2(154, 146, 18, 38), UITheme.ACCENT, true)
+	draw_rect(Rect2(157, 150, 12, 30), Color("#8a5a2b"), true)
+	draw_line(Vector2(150, 186), Vector2(176, 186), Color(0.1, 0.12, 0.16), 2.0)
 
 
 func _draw_window() -> void:
@@ -80,6 +80,19 @@ func _draw_window() -> void:
 	draw_line(Vector2(640, 195), Vector2(880, 195), Color(0.5, 0.55, 0.6), 2.0)
 	draw_circle(Vector2(700, 150), 4.0, Color(0.8, 0.85, 0.9, 0.8))
 	draw_circle(Vector2(830, 130), 3.0, Color(0.8, 0.85, 0.9, 0.6))
+
+
+func _draw_board() -> void:
+	# Доска составов над автоклавом: тёмно-зелёная, меловые каракули
+	_panel_rect(Vector2(940, 140), Vector2(1110, 285), Color("#12241a"), Color(0.45, 0.38, 0.28), 4.0)
+	var chalk := Color(0.85, 0.92, 0.85, 0.75)
+	for i: int in 5:
+		var y := 168.0 + i * 22.0
+		draw_line(Vector2(956, y), Vector2(956 + 60 + (i * 37) % 80, y + (3 if i % 2 == 0 else -2)), chalk, 2.0)
+	draw_line(Vector2(956, 158), Vector2(1094, 158), Color(UITheme.ACCENT, 0.8), 2.5)
+	draw_circle(Vector2(1075, 265), 4.0, chalk)
+	var font := ThemeDB.fallback_font
+	draw_string(font, Vector2(954, 277), "СОСТАВЫ", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, chalk)
 
 
 func _draw_door() -> void:

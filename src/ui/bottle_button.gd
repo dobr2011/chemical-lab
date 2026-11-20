@@ -8,20 +8,38 @@ signal hold_ended(reagent_id: String)
 
 var reagent_id := ""
 var _held := false
+var _name_txt := ""
+var _contaminated := false
 
 
 func setup(id: String, reagent: Dictionary, stock: float, contaminated: bool) -> void:
 	reagent_id = id
-	var name_txt := String(reagent.get("name", id))
-	if contaminated:
-		name_txt += "\nМУТНЫЙ!"
-	text = "%s\n%.1f мл" % [name_txt, stock]
-	disabled = stock <= 0.001
-	focus_mode = Control.FOCUS_NONE
+	_name_txt = String(reagent.get("name", id))
+	_contaminated = contaminated
 	tooltip_text = String(reagent.get("desc", ""))
 	var c := Color.html(String(reagent.get("color", "#ffffff"))) if Color.html_is_valid(String(reagent.get("color", ""))) else Color.WHITE
 	add_theme_color_override("font_color", UITheme.DANGER if contaminated else c)
 	add_theme_color_override("font_hover_color", Color.WHITE)
+	focus_mode = Control.FOCUS_NONE
+	_apply_text(stock)
+
+
+## Обновить остаток БЕЗ пересоздания кнопки (иначе теряется захват release —
+## звук налива зависал, фидбек плейтеста).
+func update_stock(stock: float) -> void:
+	_apply_text(stock)
+
+
+func _apply_text(stock: float) -> void:
+	var name_txt := _name_txt
+	if _contaminated:
+		name_txt += "\nМУТНЫЙ!"
+	text = "%s\n%.1f мл" % [name_txt, stock]
+	disabled = stock <= 0.001
+
+
+func _exit_tree() -> void:
+	_held = false
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -13,6 +13,8 @@ var jitter_override := NAN   # тесты: фиксированная дрожь
 var trail: Array = []
 
 var _bottles: GridContainer
+var _bottle_by_id: Dictionary = {}  # reagent_id -> BottleButton (обновление без пересоздания)
+var simulate_hold := false           # тесты: эмуляция зажатой ЛКМ
 var flask_view: FlaskView
 var map: SpectrumMap
 var counter: Label
@@ -79,7 +81,13 @@ func _build_body(root: VBoxContainer) -> void:
 
 
 func _process(delta: float) -> void:
-	if visible and pouring_reagent != "":
+	if not visible:
+		return
+	# Страховка звука/налива: кнопка отпущена где угодно (в т.ч. потеря release
+	# при пересоздании виджетов) — завершаем налив. Фидбек плейтеста.
+	if pouring_reagent != "" and not simulate_hold and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_end_pour()
+	if pouring_reagent != "":
 		_pour_tick(delta)
 
 
@@ -212,19 +220,21 @@ func _update_all() -> void:
 
 
 func _rebuild_bottles() -> void:
-	for c: Node in _bottles.get_children():
-		c.queue_free()
 	if runner == null:
 		return
-	for id: String in DB.reagents.keys():
-		var reagent: Dictionary = DB.get_reagent(id)
-		var contaminated := runner.is_contaminated(id)
-		var stock := float(runner.stocks.get(id, 0.0))
-		var btn := BottleButton.new()
-		btn.setup(id, reagent, stock, contaminated)
-		btn.hold_started.connect(_begin_pour)
-		btn.hold_ended.connect(func(_id: String) -> void: _end_pour())
-		_bottles.add_child(btn)
+	if _bottle_by_id.is_empty():
+		# Первый показ: строим кнопки
+		for id: String in DB.reagents.keys():
+			var btn := BottleButton.new()
+			btn.setup(id, DB.get_reagent(id), float(runner.stocks.get(id, 0.0)), runner.is_contaminated(id))
+			btn.hold_started.connect(_begin_pour)
+			btn.hold_ended.connect(func(_id: String) -> void: _end_pour())
+			_bottles.add_child(btn)
+			_bottle_by_id[id] = btn
+	else:
+		# Обновляем остатки на живых кнопках — release-события не теряются.
+		for id: String in _bottle_by_id.keys():
+			(_bottle_by_id[id] as BottleButton).update_stock(float(runner.stocks.get(id, 0.0)))
 
 
 func _rebuild_targets() -> void:

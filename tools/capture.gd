@@ -27,6 +27,11 @@ func _capture() -> void:
 		room._on_zone_clicked("book")
 		await get_tree().process_frame
 		await get_tree().process_frame
+	if what == "board":
+		var room_b := scene as Room
+		room_b._on_zone_clicked("board")
+		await get_tree().process_frame
+		await get_tree().process_frame
 	if what == "mixing":
 		var room2 := scene as Room
 		room2.terminal._accept("d1_o1")
