@@ -98,6 +98,16 @@ func run() -> Dictionary:
 	check(int(s3["unaccepted"]) == 1, "1 непринятый")
 	check(String(s3["result_key"]) == "fail", "ключ фразы 'fail' (результат плохой)")
 
+	# Простой дня (ничего не делал) — тоже предупреждение (фидбек: «пропускать дни нельзя»)
+	var runner_idle := make_runner(60, 0)
+	var s_idle := runner_idle.end_day()
+	check(bool(s_idle.get("idle", false)), "пустая смена помечена как простой")
+	check(bool(s_idle["warning"]), "простой = предупреждение даже при высокой репутации")
+	check(not bool(s_idle["fired"]), "первый простой — только предупреждение")
+	var runner_idle2 := make_runner(60, 1)
+	var s_idle2 := runner_idle2.end_day()
+	check(bool(s_idle2["fired"]), "второй простой подряд = увольнение")
+
 	# Открытый (взятый, не закрытый) заказ: −20
 	var runner4 := make_runner(50, 0)
 	runner4.accept_order("d1_o1")

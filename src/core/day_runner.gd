@@ -29,8 +29,8 @@ var money := 0.0
 var closed_orders := 0
 var failed_orders := 0
 var book_reads := 0
+var pour_sessions := 0            # наливов за день (простой = предупреждение)
 var log: Array = []               # строки для сводки дня
-var _pour_rate_cached := -1.0     # кэш rules.pour_ml_per_sec
 
 
 func setup(cfg: Dictionary) -> void:
@@ -51,7 +51,7 @@ func setup(cfg: Dictionary) -> void:
 	reputation = int(cfg.get("reputation", 50))
 	warnings_in = int(cfg.get("warnings", 0))
 	minute = _rule("shift.start_min", 480.0)
-	_pour_rate_cached = -1.0
+	pour_sessions = 0
 	flask = Mixture.new(_rule("flask_max_ml", 100.0))
 
 
@@ -106,14 +106,6 @@ func spent_min() -> float:
 
 func pour_jitter() -> float:
 	return float(worker.get("pour_jitter", 1.0)) * flask_jitter_mult * _rule("base_jitter_ml", 0.8)
-
-
-## Кэш скорости налива (горячий путь — вызывается каждый тик налива).
-func pour_rate() -> float:
-	if _pour_rate_cached >= 0.0:
-		return _pour_rate_cached
-	_pour_rate_cached = _rule("pour_ml_per_sec", 12.0)
-	return _pour_rate_cached
 
 
 # --- Заказы ---
@@ -179,8 +171,8 @@ func _flask_contaminated() -> bool:
 	return false
 
 
-# --- Налив (сессия: begin -> pour_ml* -> end) ---
-## Открыть сессию налива: списывает время, проверяет запасы.
+# --- Налив: одна сессия = один клик по бутыли с указанным объёмом ---
+## Открыть налив: списывает время, проверяет запасы, считает «активность» дня.
 func begin_pour(reagent_id: String) -> Dictionary:
 	if is_day_over():
 		return {"ok": false, "error": "day_over"}
@@ -191,6 +183,7 @@ func begin_pour(reagent_id: String) -> Dictionary:
 	if not can_spend(_rule("time_cost.pour_min", 10.0)):
 		return {"ok": false, "error": "no_time"}
 	spend_minutes(_rule("time_cost.pour_min", 10.0))
+	pour_sessions += 1
 	return {"ok": true}
 
 
@@ -206,7 +199,7 @@ func pour_ml(reagent_id: String, ml: float) -> float:
 	return give
 
 
-## Отобрать мл из колбы (дрожь сопла: реагент теряется, запас уже списан).
+## Отобрать мл из колбы (используется автодозатором при перезаливе).
 func remove_ml(reagent_id: String, ml: float) -> float:
 	if flask.is_empty():
 		return 0.0
@@ -246,6 +239,7 @@ func use_autodoser() -> bool:
 	if autodoser_left <= 0:
 		return false
 	autodoser_left -= 1
+	pour_sessions += 1
 	return true
 
 

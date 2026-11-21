@@ -9,7 +9,6 @@ const REQUIRED_FILES := ["reagents.json", "products.json", "recipes.json"]
 const DEFAULT_RULES := {
 	"shift": {"start_min": 480.0, "end_min": 1080.0},
 	"flask_max_ml": 100.0,
-	"pour_ml_per_sec": 12.0,
 	"base_jitter_ml": 0.8,
 	"time_cost": {"pour_min": 10.0, "drain_min": 15.0, "microreactor_min": 60.0, "autoclave_min": 90.0, "book_min": 5.0, "send_min": 5.0},
 	"reputation": {"start": 50.0, "pass_order": 5.0, "fail_order": -20.0, "reject_order": -5.0, "warning_below": 40.0, "upgrade_above": 80.0, "fired_after_warnings": 2.0},

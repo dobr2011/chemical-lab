@@ -45,6 +45,17 @@ func _capture() -> void:
 		room2._on_zone_clicked("table")
 		await get_tree().process_frame
 		await get_tree().process_frame
+	if what == "pouredialog":
+		var room3 := scene as Room
+		room3.terminal._accept("d1_o1")
+		room3._on_zone_clicked("table")
+		await get_tree().process_frame
+		room3.mixing._open_pour_dialog("r_gydrolit")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		print("DIM visible=", room3.mixing._pour_dim.visible, " rect=", room3.mixing._pour_dim.get_global_rect())
+		print("DLG visible=", room3.mixing._pour_dialog.visible, " rect=", room3.mixing._pour_dialog.get_global_rect(), " min=", room3.mixing._pour_dialog.get_combined_minimum_size())
+		print("mixing rect=", room3.mixing.get_global_rect(), " size=", room3.mixing.size)
 	await get_tree().process_frame
 	var img := root.get_texture().get_image()
 	var out := "user://capture_%s.png" % what

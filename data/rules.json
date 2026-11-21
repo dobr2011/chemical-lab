@@ -1,7 +1,6 @@
 {
   "shift": {"start_min": 480, "end_min": 1080},
   "flask_max_ml": 100,
-  "pour_ml_per_sec": 12,
   "base_jitter_ml": 0.8,
   "time_cost": {"pour_min": 10, "drain_min": 15, "microreactor_min": 60, "autoclave_min": 90, "book_min": 5, "board_min": 3, "send_min": 5},
   "reputation": {"start": 50, "pass_order": 5, "fail_order": -20, "reject_order": -5, "warning_below": 40, "upgrade_above": 80, "fired_after_warnings": 2},

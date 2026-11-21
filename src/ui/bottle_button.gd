@@ -1,13 +1,12 @@
-## BottleButton — бутыль реагента на рабочем столе (§4.3): зажатие ЛКМ = налив.
-## Показывает имя, цвет и остаток; «МУТНЫЙ» помечает испорченную партию (день 4).
+## BottleButton — бутыль реагента на рабочем столе (§4.3): клик открывает
+## окошко «сколько налить» (фидбек плейтеста: точный налив руками невозможен).
+## Показывает имя, цвет, остаток; «МУТНЫЙ» помечает испорченную партию (день 4).
 class_name BottleButton
 extends Button
 
-signal hold_started(reagent_id: String)
-signal hold_ended(reagent_id: String)
+signal pour_requested(reagent_id: String)
 
 var reagent_id := ""
-var _held := false
 var _name_txt := ""
 var _contaminated := false
 
@@ -16,8 +15,8 @@ func setup(id: String, reagent: Dictionary, stock: float, contaminated: bool) ->
 	reagent_id = id
 	_name_txt = String(reagent.get("name", id))
 	_contaminated = contaminated
-	# Подсказка: свойства реагента на карте спектра (фидбек: «где написано,
-	# сколько кислотности добавляет элемент»)
+	# Подсказка: свойства реагента на карте спектра («где написано, сколько
+	# кислотности добавляет элемент»)
 	tooltip_text = "%s\npH %.1f (кислотность) · реактивность %+.0f\nТочка смеси = среднее по налитым мл." % [
 		String(reagent.get("desc", "")), float(reagent.get("ph", 7.0)), float(reagent.get("reactivity", 0.0)),
 	]
@@ -28,8 +27,7 @@ func setup(id: String, reagent: Dictionary, stock: float, contaminated: bool) ->
 	_apply_text(stock)
 
 
-## Обновить остаток БЕЗ пересоздания кнопки (иначе теряется захват release —
-## звук налива зависал, фидбек плейтеста).
+## Обновить остаток БЕЗ пересоздания кнопки.
 func update_stock(stock: float) -> void:
 	_apply_text(stock)
 
@@ -42,26 +40,8 @@ func _apply_text(stock: float) -> void:
 	disabled = stock <= 0.001
 
 
-func _exit_tree() -> void:
-	_held = false
-
-
-func _gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton):
-		return
-	var mb := event as InputEventMouseButton
-	if mb.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if mb.pressed and not _held:
-		_held = true
-		hold_started.emit(reagent_id)
-	elif not mb.pressed and _held:
-		_held = false
-		hold_ended.emit(reagent_id)
-
-
 func _process(_delta: float) -> void:
-	if is_hovered():
+	if is_hovered() and not disabled:
 		queue_redraw()  # пульсация капли-«души» у активной бутыли
 
 

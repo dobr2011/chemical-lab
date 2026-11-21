@@ -106,39 +106,37 @@ func _run() -> void:
 	room._on_zone_hover("table", false)
 	check(room.hud._hint_label.text == room.DEFAULT_HINT, "hover снят: дефолтная подсказка")
 
-	# Смешивание: налив зажатием ЛКМ с дрожью сопла
+	# Смешивание: клик по бутыли → диалог «сколько налить»
 	room._open_table()
 	check(room.mixing.visible, "стол-оверлей открылся кликом")
-	room.mixing.simulate_hold = true  # эмуляция зажатой ЛКМ (страховка _process не мешает)
 	room.mixing.jitter_override = 0.0
-	room.mixing._begin_pour("r_gydrolit")
-	for i: int in 3:
-		room.mixing._pour_tick(1.0 / 3.0)
-	check(absf(room.runner.flask.amount_of("r_gydrolit") - 12.0) < 0.05, "налив 12 мл/с: 12 мл за 3 тика (%s)" % str(room.runner.flask.amount_of("r_gydrolit")))
+	room.mixing._open_pour_dialog("r_gydrolit")
+	check(room.mixing._pour_dim.visible, "диалог налива открылся кликом по бутыли")
+	check(absf(room.mixing._pending_ml - 40.0) < 0.01, "умолчание = не хватает по рецепту (40)")
+	room.mixing._adjust_ml(-5.0)
+	check(absf(room.mixing._pending_ml - 35.0) < 0.01, "[−5] меняет объём")
+	room.mixing._set_ml(40.0)
+	room.mixing._confirm_pour()
+	check(absf(room.runner.flask.amount_of("r_gydrolit") - 40.0) < 0.05, "налив точный при нулевой дрожи (%s)" % str(room.runner.flask.amount_of("r_gydrolit")))
+	check(not room.mixing._pour_dim.visible, "диалог закрылся после налива")
+	room.mixing._open_pour_dialog("r_lumenit")
+	check(absf(room.mixing._pending_ml - 15.0) < 0.01, "умолчание Люменит 15")
 	room.mixing.jitter_override = 0.0
-	room.mixing._end_pour()
-	room.mixing._begin_pour("r_lumenit")
-	room.mixing._pour_tick(1.0)
-	room.mixing._pour_tick(0.25)
+	room.mixing._confirm_pour()
+	room.mixing._open_pour_dialog("r_neitrozin")
 	room.mixing.jitter_override = 0.0
-	room.mixing._end_pour()
-	room.mixing._begin_pour("r_neitrozin")
-	room.mixing._pour_tick(0.5)
-	room.mixing._pour_tick(1.0 / 3.0)
-	room.mixing.jitter_override = 0.0
-	room.mixing._end_pour()
+	room.mixing._confirm_pour()
 	check(absf(room.runner.flask.amount_of("r_lumenit") - 15.0) < 0.05, "Люменит 15 мл по рецепту (%s)" % str(room.runner.flask.amount_of("r_lumenit")))
 	check(absf(room.runner.flask.amount_of("r_neitrozin") - 10.0) < 0.05, "Нейтрозин 10 мл по рецепту (%s)" % str(room.runner.flask.amount_of("r_neitrozin")))
 	check(room.mixing.q1_label.text.contains("Чистота"), "q1 виден (%s)" % room.mixing.q1_label.text)
-	check(room.mixing.trail.size() > 5, "тропинка на карте спектра рисуется")
-	# Отрицательная дрожь: часть реагента теряется
+	check(room.mixing.trail.size() >= 3, "тропинка на карте спектра рисуется (%d)" % room.mixing.trail.size())
+	# Отрицательная дрожь: налито меньше запрошенного
+	room.mixing._open_pour_dialog("r_neitrozin")
+	check(room.mixing._pending_ml >= 1.0, "умолчание ≥1 мл даже когда по рецепту уже хватает")
+	room.mixing._set_ml(5.0)
 	room.mixing.jitter_override = -0.5
-	room.mixing._begin_pour("r_neitrozin")
-	room.mixing._pour_tick(0.5)
-	room.mixing.jitter_override = -0.5
-	room.mixing._end_pour()
-	check(room.runner.flask.amount_of("r_neitrozin") < 15.6, "отрицательная дрожь отняла мл (%s)" % str(room.runner.flask.amount_of("r_neitrozin")))
-	room.mixing.simulate_hold = false
+	room.mixing._confirm_pour()
+	check(absf(room.runner.flask.amount_of("r_neitrozin") - 14.5) < 0.06, "дрожь −0.5 отняла мл (%s)" % str(room.runner.flask.amount_of("r_neitrozin")))
 	# Слив: колба пуста, реагенты потеряны
 	room.mixing._drain()
 	check(room.runner.flask.is_empty(), "слив очистил колбу")
@@ -147,14 +145,12 @@ func _run() -> void:
 
 	# Полный core loop: налив рецепта -> реактор -> пневмопочта
 	room._open_table()
-	room.mixing.simulate_hold = true
+	room.mixing.jitter_override = 0.0
 	var recipe: Dictionary = DB.main_recipe("p_luminal3")
 	for st: Dictionary in recipe["steps"]:
-		room.mixing._begin_pour(String(st["reagent"]))
-		room.mixing._pour_tick(float(st["ml"]) / room.runner.pour_rate())
+		room.mixing._open_pour_dialog(String(st["reagent"]))
 		room.mixing.jitter_override = 0.0
-		room.mixing._end_pour()
-	room.mixing.simulate_hold = false
+		room.mixing._confirm_pour()
 	room.mixing.close_panel()
 	room._open_device("microreactor")
 	check(room.reactor.visible, "реактор открылся кликом")
@@ -180,12 +176,10 @@ func _run() -> void:
 
 	# Брак: стрелка вне окна >3 с — партия потеряна
 	room._open_table()
-	room.mixing.simulate_hold = true
-	room.mixing._begin_pour("r_osnova0")
-	room.mixing._pour_tick(2.5)
 	room.mixing.jitter_override = 0.0
-	room.mixing._end_pour()
-	room.mixing.simulate_hold = false
+	room.mixing._open_pour_dialog("r_osnova0")
+	room.mixing._set_ml(25.0)
+	room.mixing._confirm_pour()
 	room.mixing.close_panel()
 	room._open_device("microreactor")
 	room.reactor._launch("p_luminal3")

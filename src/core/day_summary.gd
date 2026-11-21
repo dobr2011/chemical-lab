@@ -19,7 +19,9 @@ static func build(runner: DayRunner) -> Dictionary:
 	if open_fail > 0:
 		runner.reputation += int(runner._rule("reputation.fail_order", -20.0)) * open_fail
 	runner.reputation = clampi(runner.reputation, int(runner._rule("fail_rep_floor", 0.0)), 100)
-	var warning := runner.reputation < int(runner._rule("reputation.warning_below", 40.0))
+	# Простой — тоже нарушение (фидбек плейтеста): ни заказа, ни капли за смену.
+	var idle := runner.closed_orders == 0 and runner.pour_sessions == 0
+	var warning := runner.reputation < int(runner._rule("reputation.warning_below", 40.0)) or idle
 	var fired := warning and (runner.warnings_in + 1 >= int(runner._rule("reputation.fired_after_warnings", 2.0)))
 	var upgrade_ready := runner.reputation >= int(runner._rule("reputation.upgrade_above", 80.0)) and not fired
 	var result_key := "fired" if fired else ("fail" if (open_fail > 0 or runner.failed_orders > 0 or warning or unaccepted > 0) else "ok")
@@ -32,6 +34,7 @@ static func build(runner: DayRunner) -> Dictionary:
 		"rep_end": runner.reputation,
 		"rep_delta": runner.reputation - rep_start,
 		"warning": warning,
+		"idle": idle,
 		"fired": fired,
 		"upgrade_ready": upgrade_ready,
 		"result_key": result_key,

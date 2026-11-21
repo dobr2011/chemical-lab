@@ -52,6 +52,8 @@ func show_summary(s: Dictionary) -> void:
 		add_label(_lines_box, mark + String(line.get("text", "")), UITheme.FONT_SIZE_SMALL, color)
 	if int(s.get("unaccepted", 0)) > 0:
 		add_label(_lines_box, "· Непринятых заявок: %d (по −5 репутации)" % int(s["unaccepted"]), UITheme.FONT_SIZE_SMALL, Color(0.7, 0.75, 0.8))
+	if bool(s.get("idle", false)):
+		add_label(_lines_box, "⚠ СМЕНА ПРОСТОЯЛА: ни заказа, ни капли. Марк: «Ставка платится за работу, не за присутствие». Предупреждение.", UITheme.FONT_SIZE_SMALL, UITheme.DANGER)
 	if warning and not fired:
 		add_label(_lines_box, "⚠ РЕПУТАЦИЯ НИЖЕ 40: предупреждение Марка. Следующее — увольнение.", UITheme.FONT_SIZE_SMALL, UITheme.DANGER)
 	_stats_label.text = "Заработано: %d ₽  ·  Репутация: %d → %d (%+d)  ·  Время смены: %d мин" % [
