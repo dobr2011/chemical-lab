@@ -13,6 +13,7 @@ var title_label: Label
 
 
 func _ready() -> void:
+	add_to_group("overlay")  # туториал прячет указатель, пока открыт любой оверлей
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false

@@ -36,11 +36,11 @@ func _refresh() -> void:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 2)
 		block.add_child(col)
-		# Заголовок: имя + сосуд + окно режима
+		# Заголовок: имя + сосуд. БЕЗ text_overrun: сочетание autowrap+ellipsis
+		# схлопывает высоту лейбла до 1px (фидбек плейтеста: имён не было видно).
 		var vessel := String(product.get("vessel", ""))
 		var vessel_txt := "микрореактор" if vessel == "microreactor" else ("автоклав" if vessel == "autoclave" else "автоклав → микрореактор")
-		var head := add_label(col, "%s  ·  %s" % [String(product["name"]), vessel_txt], UITheme.FONT_SIZE, UITheme.ACCENT)
-		head.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		add_label(col, "%s  ·  %s" % [String(product["name"]), vessel_txt], UITheme.FONT_SIZE, UITheme.ACCENT)
 		# Рецепты (основной + альтернативы)
 		for rec: Dictionary in DB.all_recipes(pid):
 			var parts := []

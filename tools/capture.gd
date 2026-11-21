@@ -32,6 +32,13 @@ func _capture() -> void:
 		room_b._on_zone_clicked("board")
 		await get_tree().process_frame
 		await get_tree().process_frame
+		var content: VBoxContainer = room_b.board._content
+		print("BLOCKS=", content.get_child_count())
+		if content.get_child_count() > 0:
+			for c: Node in (content.get_child(0) as PanelContainer).get_child(0).get_children():
+				var lbl := c as Label
+				if lbl != null:
+					print("  text='", lbl.text.left(50), "' visible=", lbl.visible, " size=", lbl.size)
 	if what == "mixing":
 		var room2 := scene as Room
 		room2.terminal._accept("d1_o1")

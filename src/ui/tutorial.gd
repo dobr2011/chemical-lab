@@ -80,6 +80,11 @@ func _set_highlight(zone: ZoneButton) -> void:
 func _process(delta: float) -> void:
 	if not active or _highlight_zone == null or _pointer == null:
 		return
+	# Указатель скрывается, пока открыт любой оверлей (иначе ▼ висит над текстом)
+	for o: Node in get_tree().get_nodes_in_group("overlay"):
+		if o is Control and (o as Control).visible:
+			_pointer.visible = false
+			return
 	_bounce += delta * 6.0
 	var rect := Rect2(_highlight_zone.position, _highlight_zone.size)
 	_pointer.position = Vector2(
