@@ -16,7 +16,11 @@ func setup(id: String, reagent: Dictionary, stock: float, contaminated: bool) ->
 	reagent_id = id
 	_name_txt = String(reagent.get("name", id))
 	_contaminated = contaminated
-	tooltip_text = String(reagent.get("desc", ""))
+	# Подсказка: свойства реагента на карте спектра (фидбек: «где написано,
+	# сколько кислотности добавляет элемент»)
+	tooltip_text = "%s\npH %.1f (кислотность) · реактивность %+.0f\nТочка смеси = среднее по налитым мл." % [
+		String(reagent.get("desc", "")), float(reagent.get("ph", 7.0)), float(reagent.get("reactivity", 0.0)),
+	]
 	var c := Color.html(String(reagent.get("color", "#ffffff"))) if Color.html_is_valid(String(reagent.get("color", ""))) else Color.WHITE
 	add_theme_color_override("font_color", UITheme.DANGER if contaminated else c)
 	add_theme_color_override("font_hover_color", Color.WHITE)

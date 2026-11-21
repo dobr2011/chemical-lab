@@ -278,6 +278,9 @@ func _update_mixture_view() -> void:
 		var need := _recipe_need(pouring_reagent)
 		if need > 0.0:
 			counter_text = "%.1f / %.1f мл" % [mix.amount_of(pouring_reagent), need]
+			var over := mix.amount_of(pouring_reagent) - need
+			if over > 0.05:
+				status.text = "Перелив %+.1f мл сверх рецепта — можно [ СЛИТЬ ] или оставить, чистота чуть упадёт." % over
 		if mix.free_ml() <= 0.01:
 			status.text = "Колба полна (%.0f мл) — дальше только [ СЛИТЬ ]." % mix.max_ml
 	flask_view.set_counter(counter_text)
