@@ -4,6 +4,7 @@
 
 # Builds & temp
 build/
+/dist/
 .tmp*
 
 # OS junk

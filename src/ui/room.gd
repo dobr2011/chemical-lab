@@ -27,13 +27,13 @@ const ZONE_TIPS := {
 	"board": "Доска составов: рецепты всех продуктов (взгляд −3 мин)",
 	"terminal": "Терминал заказов: принять или посмотреть заявки",
 	"door": "Дверь: записки и события дня",
-	"window": "Окно во двор: созерцание бесплатно, время — нет",
+	"window": "Смотровое окно в двери",
 	"table": "Рабочий стол: смешивание реагентов в колбе",
 	"microreactor": "Микрореактор: прогон смеси (−60 мин)",
 	"autoclave": "Автоклав: прогон под давлением (−90 мин)",
 	"pneumo": "Пневмопочта: отправка готовой партии (−5 мин)",
 }
-const DEFAULT_HINT := "Управление мышью: кликайте по объектам комнаты."
+const DEFAULT_HINT := ""
 
 
 func _ready() -> void:
@@ -50,16 +50,23 @@ func _ready() -> void:
 	add_child(ui)
 	_build_zones()
 	_build_overlays()
-	start_day()
+	if GameState.campaign_finished():
+		final_card.show_card()
+	elif GameState.pending_upgrade:
+		upgrade.show_upgrade()
+	else:
+		start_day()
 
 
 ## Начать день: свежий Runner из GameState, приветствие, туториал.
 func start_day() -> void:
+	summary.hide()
+	upgrade.hide()
+	dialogue.force_hide()
 	runner = GameState.build_runner()
 	terminal.set_runner(runner)
 	mixing.set_runner(runner)
 	reactor.set_runner(runner)
-	art.runner = runner
 	summary_shown = false
 	pending_summary = {}
 	_refresh_all()
@@ -102,16 +109,19 @@ func _build_overlays() -> void:
 	dialogue.anchor_right = 0.5
 	dialogue.anchor_top = 1.0
 	dialogue.anchor_bottom = 1.0
-	dialogue.offset_left = -290
-	dialogue.offset_right = 290
-	dialogue.offset_top = -230
-	dialogue.offset_bottom = -90
+	dialogue.offset_left = -310
+	dialogue.offset_right = 310
+	dialogue.offset_top = -100
+	dialogue.offset_bottom = -16
 	ui.add_child(dialogue)
+	dialogue.visibility_changed.connect(func() -> void:
+		hud._hint.visible = not dialogue.visible and not hud._hint_label.text.is_empty())
 	book = (load("res://scenes/book.tscn") as PackedScene).instantiate() as BookOverlay
 	ui.add_child(book)
+	book.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
 	board = (load("res://scenes/board.tscn") as PackedScene).instantiate() as BoardOverlay
 	ui.add_child(board)
-	board.closed.connect(func() -> void: tutorial.notify("board_closed"))
+	board.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
 	terminal = (load("res://scenes/terminal.tscn") as PackedScene).instantiate() as TerminalOverlay
 	ui.add_child(terminal)
 	mixing = (load("res://scenes/mixing.tscn") as PackedScene).instantiate() as MixingOverlay
@@ -137,53 +147,69 @@ func _build_overlays() -> void:
 	tutorial = TutorialDriver.new()
 	tutorial.name = "Tutorial"
 	ui.add_child(tutorial)
-	EventBus.mixture_changed.connect(func() -> void: art.queue_redraw())
+	EventBus.order_accepted.connect(func(_id: String) -> void:
+		hud.refresh(runner)
+		tutorial.notify("order_taken"))
+	EventBus.reagent_poured.connect(func(_id: String, _ml: float) -> void: tutorial.notify("mix_started"))
+	EventBus.run_started.connect(func(_pid: String, _vessel: String) -> void: tutorial.notify("run_started"))
 	EventBus.time_spent.connect(func(_m: float) -> void: _after_action())
 	EventBus.order_closed.connect(func(_id: String, _ok: bool, _q: int) -> void: _after_action())
-	EventBus.run_finished.connect(func(_pid: String, _q: int) -> void: _after_action())
+	EventBus.run_finished.connect(func(_pid: String, _q: int) -> void:
+		tutorial.notify("run_finished")
+		_after_action())
 	EventBus.batch_sent.connect(_on_batch_sent)
 
 
 ## Свист и капсула, убегающая по трубе пневмопочты вверх.
 func _on_batch_sent(_order_id: String, _free_run: bool) -> void:
-	AudioBus.play("bubble", -6.0, 1.4)
+	tutorial.notify("batch_sent")
+	AudioBus.play("pneumo", -6.0)
 	var capsule := ColorRect.new()
 	capsule.size = Vector2(16, 12)
 	capsule.color = UITheme.ACCENT
-	capsule.position = Vector2(850, 268)
+	capsule.position = Vector2(842, 482)
+	capsule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(capsule)
 	var tween := create_tween()
-	tween.tween_property(capsule, "position:y", 148.0, 0.7).set_ease(Tween.EASE_IN)
+	tween.tween_property(capsule, "position:y", 427.0, 0.7).set_ease(Tween.EASE_IN)
 	tween.parallel().tween_property(capsule, "modulate:a", 0.0, 0.25).set_delay(0.45)
 	tween.tween_callback(capsule.queue_free)
 
 
 # --- Зоны ---
 func _build_zones() -> void:
-	_add_zone("book", "СПРАВОЧНИК", _rect_points(Vector2(70, 90), Vector2(310, 270)))
-	_add_zone("window", "ОКНО", _rect_points(Vector2(640, 100), Vector2(880, 290)))
-	_add_zone("door", "ДВЕРЬ", _rect_points(Vector2(1130, 110), Vector2(1270, 440)))
-	_add_zone("terminal", "ТЕРМИНАЛ ЗАКАЗОВ", _rect_points(Vector2(390, 140), Vector2(580, 310)))
-	_add_zone("microreactor", "МИКРОРЕАКТОР", _rect_points(Vector2(120, 290), Vector2(330, 500)))
-	_add_zone("pneumo", "ПНЕВМОПОЧТА", _rect_points(Vector2(820, 150), Vector2(910, 320)))
-	_add_zone("board", "ДОСКА СОСТАВОВ", _rect_points(Vector2(940, 140), Vector2(1110, 285)))
-	_add_zone("autoclave", "АВТОКЛАВ", _rect_points(Vector2(930, 300), Vector2(1120, 500)))
-	_add_zone("table", "РАБОЧИЙ СТОЛ", _rect_points(Vector2(360, 500), Vector2(920, 670)))
-	for zone: ZoneButton in zones.values():
-		zone.zone_clicked.connect(_on_zone_clicked)
-		zone.zone_hover.connect(_on_zone_hover)
+	_add_zone("table", "РАБОЧИЙ СТОЛ", PackedVector2Array([Vector2(232, 504), Vector2(1069, 504),
+		Vector2(1220, 593), Vector2(1220, 623), Vector2(59, 623), Vector2(59, 593)]))
+	_add_zone("book", "СПРАВОЧНИК", PackedVector2Array([Vector2(199, 538), Vector2(287, 538),
+		Vector2(256, 582), Vector2(143, 582)]))
+	_add_zone("door", "ДВЕРЬ", _rect_points(Vector2(1208, 195), Vector2(1280, 623)))
+	_add_zone("window", "СМОТРОВОЕ ОКНО", _rect_points(Vector2(1249, 231), Vector2(1280, 345)))
+	_add_zone("terminal", "ТЕРМИНАЛ ЗАКАЗОВ", _rect_points(Vector2(932, 279), Vector2(1131, 432)))
+	_add_zone("microreactor", "МИКРОРЕАКТОР", _rect_points(Vector2(526, 333), Vector2(675, 434)))
+	_add_zone("pneumo", "ПНЕВМОПОЧТА", _rect_points(Vector2(765, 439), Vector2(895, 529)))
+	_add_zone("board", "ДОСКА СОСТАВОВ", _rect_points(Vector2(550, 218), Vector2(818, 365)))
+	_add_zone("autoclave", "АВТОКЛАВ", _rect_points(Vector2(0, 239), Vector2(190, 447)))
+	_add_zone("table", "РЕАГЕНТЫ", _rect_points(Vector2(227, 208), Vector2(523, 312)), false)
+	_add_zone("table", "КОЛБЫ С РЕАГЕНТАМИ", _rect_points(Vector2(240, 362), Vector2(428, 430)), false)
+	_add_zone("table", "КОЛБА НА ПОДСТАВКЕ", _rect_points(Vector2(452, 374), Vector2(528, 501)), false)
+	_add_zone("table", "МЕРНАЯ КОЛБА", _rect_points(Vector2(686, 467), Vector2(734, 540)), false)
+	_add_zone("book", "МИКРОСКОП", _rect_points(Vector2(447, 321), Vector2(518, 374)), false)
+	_add_zone("board", "ТАБЛИЦА СОСТАВОВ", _rect_points(Vector2(838, 230), Vector2(923, 347)), false)
 
 
 func _rect_points(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)])
 
 
-func _add_zone(id: String, name: String, points: PackedVector2Array, fill: Color = Color(0, 0, 0, 0)) -> void:
+func _add_zone(id: String, name: String, points: PackedVector2Array, primary := true) -> void:
 	var zone := ZoneButton.new()
-	zone.name = "Zone_" + id
+	if primary:
+		zone.name = "Zone_" + id
+		zones[id] = zone
 	ui.add_child(zone)
-	zone.setup(id, name, points, fill)
-	zones[id] = zone
+	zone.setup(id, name, points, Color.TRANSPARENT)
+	zone.zone_clicked.connect(_on_zone_clicked)
+	zone.zone_hover.connect(_on_zone_hover)
 
 
 func _on_zone_hover(id: String, hovered: bool) -> void:
@@ -195,7 +221,8 @@ func _on_zone_hover(id: String, hovered: bool) -> void:
 
 func _on_zone_clicked(id: String) -> void:
 	AudioBus.play("click")
-	tutorial.notify("click")  # туториал двигается от любого клика
+	tutorial.notify("click")
+	tutorial.notify("recipe" if id in ["book", "board"] else id)
 	match id:
 		"book":
 			_open_book()
@@ -207,7 +234,7 @@ func _on_zone_clicked(id: String) -> void:
 		"door":
 			_door_notes()
 		"window":
-			dialogue.show_line("За окном обычный двор: три голубя, парковка и реклама «Скидки на трубы». Жизнь продолжается.")
+			dialogue.show_line("За смотровым окном тихий коридор. Никого.")
 		"table":
 			_open_table()
 		"microreactor":
@@ -225,6 +252,8 @@ func _open_book() -> void:
 		return
 	runner.read_book()
 	EventBus.time_spent.emit(runner.minute)
+	if summary_shown:
+		return
 	dialogue.force_hide()
 	book.open()
 	hud.refresh(runner)
@@ -236,6 +265,8 @@ func _open_board() -> void:
 		return
 	runner.read_board()
 	EventBus.time_spent.emit(runner.minute)
+	if summary_shown:
+		return
 	dialogue.force_hide()
 	board.open()
 	hud.refresh(runner)
@@ -266,7 +297,7 @@ func _open_device(vessel: String) -> void:
 	if runner.is_day_over():
 		dialogue.show_line("Смена окончена. Приборы остывают.")
 		return
-	if runner.flask.is_empty() and runner.pending_run.is_empty() and runner.batch.is_empty():
+	if vessel == "microreactor" and runner.flask.is_empty() and runner.pending_run.is_empty() and runner.batch.is_empty():
 		dialogue.show_line("Прибор пуст: сначала подготовьте смесь на столе.")
 		return
 	dialogue.force_hide()
@@ -285,7 +316,6 @@ func _pneumo() -> void:
 # --- Жизненный цикл дня ---
 func _after_action() -> void:
 	hud.refresh(runner)
-	art.queue_redraw()
 	if runner.is_day_over() and not summary_shown:
 		_show_summary()
 
@@ -301,6 +331,8 @@ func _show_summary() -> void:
 	if summary_shown:
 		return
 	summary_shown = true
+	tutorial.stop()
+	dialogue.force_hide()
 	mixing.close_panel()
 	reactor.close_panel()
 	terminal.close_panel()
@@ -311,8 +343,9 @@ func _show_summary() -> void:
 
 
 func _on_summary_continue() -> void:
+	summary.hide()
 	GameState.finish_day(pending_summary)
-	if GameState.day > 5:
+	if GameState.campaign_finished():
 		final_card.show_card()  # демо пройдено: дни 1–5 позади
 	elif GameState.pending_upgrade:
 		upgrade.show_upgrade()
@@ -330,8 +363,7 @@ func _refresh_all() -> void:
 		return
 	hud.refresh(runner)
 	var locked := runner.reactor_locked()
-	zones["microreactor"].set_disabled(locked, "МИКРОРЕАКТОР (НА ПРОФИЛАКТИКЕ)")
-	art.queue_redraw()
+	zones["microreactor"].set_disabled(locked, "МИКРОРЕАКТОР (НА ПРОФИЛАКТИКЕ)" if locked else "МИКРОРЕАКТОР")
 
 
 func _unhandled_input(event: InputEvent) -> void:

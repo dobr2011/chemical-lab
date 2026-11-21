@@ -8,7 +8,8 @@ var _list: VBoxContainer
 
 
 func _init() -> void:
-	panel_size = Vector2(760, 470)
+	panel_size = Vector2(906, 528)
+	backdrop = UITheme.DEVICE_DIM
 
 
 func set_runner(p_runner: DayRunner) -> void:
@@ -17,49 +18,61 @@ func set_runner(p_runner: DayRunner) -> void:
 
 func _build_body(root: VBoxContainer) -> void:
 	add_header(root, "ТЕРМИНАЛ ЗАКАЗОВ")
-	var info := add_label(root, "Утренние заявки. Непринятые к концу смены портят репутацию (−5 за каждую).", UITheme.FONT_SIZE_SMALL, Color(0.7, 0.75, 0.8))
-	info.custom_minimum_size = Vector2(0, 40)
+	add_label(root, "Утренние заявки. Каждая непринятая заявка к концу смены стоит 5 репутации.", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 8)
+	_list.add_theme_constant_override("separation", 12)
 	scroll.add_child(_list)
 
 
 func _refresh() -> void:
 	for c: Node in _list.get_children():
+		_list.remove_child(c)
 		c.queue_free()
 	if runner == null:
 		return
+	if runner.orders.is_empty():
+		add_label(_list, "На эту смену заявок нет.", UITheme.FONT_SIZE, UITheme.MUTED)
+		return
 	for o: Dictionary in runner.orders:
+		var state := String(o["status"])
+		var accepted := state == "taken"
 		var row := PanelContainer.new()
-		var style := UITheme.make_flat_style(Color(0.05, 0.09, 0.06))
-		style.set_border_width_all(2)
-		style.border_color = UITheme.TERMINAL_GREEN if String(o["status"]) != "offered" else Color(0.3, 0.45, 0.35)
+		row.custom_minimum_size.y = 100
+		var style := UITheme.make_box_style(Color("#1b281d") if accepted else UITheme.WINDOW,
+			UITheme.TERMINAL_GREEN if accepted else UITheme.EDGE)
+		if state == "failed":
+			style.border_color = UITheme.DANGER
+		style.set_content_margin_all(12)
 		row.add_theme_stylebox_override("panel", style)
 		var hbox := HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 12)
 		row.add_child(hbox)
 		var product := DB.get_product(String(o["product_id"]))
-		var text := "%s\n%s ×%d · кач. ≥%d · оплата %d ₽" % [o["client"], String(product.get("name", "?")), int(o["qty"]), int(o["min_quality"]), int(o["reward"])]
+		var minq := OrderEvaluator.effective_min_quality(int(o["min_quality"]), runner.difficulty_shift, int(runner._rule("upgrade_shift.min_quality_bonus", 5)))
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hbox.add_child(details)
+		add_label(details, String(o["client"]))
+		add_label(details, "%s ×%d · кач. ≥%d%% · оплата %d ₽" % [product.get("name", "?"), o["qty"], minq, int(o["reward"]) * int(o["qty"])], UITheme.FONT_SIZE_SMALL, UITheme.TEXT_WARM)
+		var hint := String(product.get("client_hint", ""))
+		if not hint.is_empty():
+			add_label(details, hint, UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
 		var forbid := String(o.get("forbid_reagent", ""))
 		if not forbid.is_empty():
-			text += "\n⚠ строго без %s (иначе брак)" % DB.get_reagent(forbid).get("name", forbid)
-		var lbl := Label.new()
-		lbl.text = text
-		lbl.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hbox.add_child(lbl)
-		match String(o["status"]):
-			"offered":
+			add_label(details, "Строго без %s (иначе брак)" % DB.get_reagent(forbid).get("name", forbid), UITheme.FONT_SIZE_SMALL, UITheme.DANGER)
+		match state:
+			"offered", "failed":
 				var btn := Button.new()
-				btn.text = "[ ПРИНЯТЬ ]"
+				btn.text = "[ ПОВТОРИТЬ ]" if o["status"] == "failed" else "[ ПРИНЯТЬ ]"
 				btn.flat = true
-				btn.focus_mode = Control.FOCUS_NONE
-				btn.add_theme_color_override("font_color", UITheme.TERMINAL_GREEN)
+				btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				btn.focus_mode = Control.FOCUS_ALL
+				btn.add_theme_color_override("font_color", UITheme.ACCENT)
 				btn.add_theme_color_override("font_hover_color", Color.WHITE)
 				btn.pressed.connect(_accept.bind(String(o["id"])))
 				hbox.add_child(btn)
@@ -67,8 +80,6 @@ func _refresh() -> void:
 				add_status_label(hbox, "ПРИНЯТ", UITheme.TERMINAL_GREEN)
 			"done":
 				add_status_label(hbox, "ЗАКРЫТ · %d%%" % int(o["quality"]), UITheme.ACCENT)
-			"failed":
-				add_status_label(hbox, "ПРОВАЛ", UITheme.DANGER)
 		_list.add_child(row)
 
 
@@ -77,6 +88,7 @@ func add_status_label(hbox: HBoxContainer, text: String, color: Color) -> void:
 	lbl.text = text
 	lbl.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
 	lbl.add_theme_color_override("font_color", color)
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hbox.add_child(lbl)
 
 

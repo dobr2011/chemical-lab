@@ -43,8 +43,15 @@ func stop() -> void:
 
 
 func notify(event: String) -> void:
-	if active and waiting == event:
-		_advance()
+	if not active:
+		return
+	for i: int in range(idx, steps.size()):
+		if steps[i]["until"] == event:
+			if event == "click" and i != idx:
+				return
+			idx = i
+			_advance()
+			return
 
 
 func _advance() -> void:
@@ -73,6 +80,8 @@ func _set_highlight(zone: ZoneButton) -> void:
 	if _highlight_zone != null:
 		_highlight_zone.set_highlight(false)
 	_highlight_zone = zone
+	if _pointer != null:
+		_pointer.visible = zone != null
 	if zone != null:
 		zone.set_highlight(true)
 

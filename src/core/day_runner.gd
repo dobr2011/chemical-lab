@@ -11,6 +11,7 @@ var orders: Array = []            # {id, client, product_id, qty, min_quality, r
 var stocks: Dictionary = {}       # reagent_id -> мл (текущий остаток дня)
 var reagents: Dictionary = {}     # id -> данные реагента (только чтение)
 var products: Dictionary = {}     # id -> данные продукта (только чтение)
+var recipes: Dictionary = {}
 var worker: Dictionary = {}       # {id, name, pour_jitter}
 var rules: Dictionary = {}
 var day_events: Array = []        # события этого дня
@@ -18,6 +19,7 @@ var difficulty_shift := 0         # сколько апгрейдов взято
 
 var flask: Mixture
 var minute := 480.0               # минуты от полуночи (08:00 = 480)
+var morning_rep := 50
 var reputation := 50
 var warnings_in := 0              # предупреждений подряд на входе
 var flask_level := 0
@@ -41,6 +43,7 @@ func setup(cfg: Dictionary) -> void:
 	stocks = (src_stocks as Dictionary).duplicate(true) if src_stocks is Dictionary else {}
 	reagents = cfg.get("reagents", {})
 	products = cfg.get("products", {})
+	recipes = cfg.get("recipes", {})
 	worker = cfg.get("worker", {})
 	rules = cfg.get("rules", {})
 	day_events = cfg.get("events", [])
@@ -49,6 +52,7 @@ func setup(cfg: Dictionary) -> void:
 	flask_jitter_mult = float(cfg.get("flask_jitter_mult", 1.0))
 	autodoser_left = int(cfg.get("autodoser_charges", 0))
 	reputation = int(cfg.get("reputation", 50))
+	morning_rep = reputation
 	warnings_in = int(cfg.get("warnings", 0))
 	minute = _rule("shift.start_min", 480.0)
 	pour_sessions = 0
@@ -118,7 +122,7 @@ func find_order(id: String) -> Dictionary:
 
 func accept_order(id: String) -> bool:
 	var o := find_order(id)
-	if o.is_empty() or String(o["status"]) != "offered":
+	if is_day_over() or o.is_empty() or String(o["status"]) not in ["offered", "failed"]:
 		return false
 	o["status"] = "taken"
 	return true
@@ -243,6 +247,27 @@ func use_autodoser() -> bool:
 	return true
 
 
+func mix_quality(pid: String) -> float:
+	var p: Dictionary = products.get(pid, {})
+	if p.is_empty() or flask.is_empty() or _flask_contaminated():
+		return 0.0
+	var radius := OrderEvaluator.effective_radius(float(p["radius"]), difficulty_shift, _rule("upgrade_shift.radius_mult", 0.85))
+	var target := Vector2(float(p["target_ph"]), float(p["target_reactivity"]))
+	var spectrum := OrderEvaluator.q1_for(flask.point(reagents), target, radius)
+	var fit := 0.0
+	for rec: Dictionary in recipes.get(pid, []):
+		var steps: Array = rec["steps"]
+		if flask.contents.size() != steps.size():
+			continue
+		var match_score := 1.0
+		for step: Dictionary in steps:
+			var need := float(step["ml"])
+			var actual := flask.amount_of(String(step["reagent"]))
+			match_score = minf(match_score, clampf(1.0 - absf(actual - need) / need, 0.0, 1.0))
+		fit = maxf(fit, match_score)
+	return minf(spectrum, fit)
+
+
 ## Прогон: делегация в DayRunMachine (см. day_run_machine.gd).
 func start_run(product_id: String) -> Dictionary:
 	return DayRunMachine.start(self, product_id)
@@ -269,6 +294,7 @@ func close_batch() -> Dictionary:
 	for o: Dictionary in orders:
 		if String(o["status"]) == "taken" and String(o["product_id"]) == pid:
 			var minq := OrderEvaluator.effective_min_quality(int(o["min_quality"]), difficulty_shift, int(_rule("upgrade_shift.min_quality_bonus", 5)))
+			var paid_before := money
 			var passed := OrderEvaluator.passes(quality, minq)
 			o["quality"] = quality
 			var rep_delta := 0
@@ -291,7 +317,7 @@ func close_batch() -> Dictionary:
 			log.append({"text": "%s: %s — качество %d%% (нужно ≥%d)" % [String(o["client"]), String(o["id"]), quality, minq], "kind": "ok" if passed else "fail", "order_id": String(o["id"]), "passed": passed, "quality": quality})
 			if passed and quality >= int(_rule("quality.bonus_threshold", 95.0)):
 				log.append({"text": "Премия за безупречное качество: +%.0f ₽" % (float(o["reward"]) * float(o["qty"]) * float(_rule("quality.bonus_mult", 0.25))), "kind": "bonus"})
-			var res := {"ok": true, "order_id": String(o["id"]), "passed": passed, "quality": quality, "rep_delta": rep_delta, "free": false}
+			var res := {"ok": true, "order_id": String(o["id"]), "passed": passed, "quality": quality, "rep_delta": rep_delta, "min_quality": minq, "reward": money - paid_before, "free": false}
 			batch = {}
 			return res
 	log.append({"text": "Свободный прогон (%s, кач. %d%%) — заказ не найден, продукт ушёл в стол." % [pid, quality], "kind": "free", "quality": quality})

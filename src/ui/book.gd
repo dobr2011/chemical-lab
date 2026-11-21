@@ -20,9 +20,10 @@ func _init() -> void:
 func _build_body(root: VBoxContainer) -> void:
 	var head := HBoxContainer.new()
 	var prev_btn := Button.new()
-	prev_btn.text = "[ < ]"
-	prev_btn.flat = true
-	prev_btn.focus_mode = Control.FOCUS_NONE
+	prev_btn.text = "‹"
+	prev_btn.tooltip_text = "Предыдущая страница"
+	prev_btn.flat = false
+	prev_btn.custom_minimum_size = Vector2(42, 36)
 	prev_btn.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_BIG)
 	prev_btn.pressed.connect(_flip.bind(-1))
 	head.add_child(prev_btn)
@@ -33,16 +34,18 @@ func _build_body(root: VBoxContainer) -> void:
 	_page_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(_page_title)
 	var next_btn := Button.new()
-	next_btn.text = "[ > ]"
-	next_btn.flat = true
-	next_btn.focus_mode = Control.FOCUS_NONE
+	next_btn.text = "›"
+	next_btn.tooltip_text = "Следующая страница"
+	next_btn.flat = false
+	next_btn.custom_minimum_size = Vector2(42, 36)
 	next_btn.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_BIG)
 	next_btn.pressed.connect(_flip.bind(1))
 	head.add_child(next_btn)
 	var close := Button.new()
-	close.text = "[ x ]"
+	close.text = "✕"
+	close.tooltip_text = "Закрыть"
 	close.flat = true
-	close.focus_mode = Control.FOCUS_NONE
+	close.custom_minimum_size = Vector2(42, 36)
 	close.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_BIG)
 	close.add_theme_color_override("font_color", UITheme.TEXT_WARM)
 	close.pressed.connect(close_panel)
@@ -59,9 +62,9 @@ func _build_body(root: VBoxContainer) -> void:
 	var first := true
 	for p: Dictionary in DB.book_pages:
 		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 8)
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.visible = first
-		first = false
 		for line: String in p["lines"]:
 			var lbl := Label.new()
 			lbl.text = line
@@ -69,6 +72,9 @@ func _build_body(root: VBoxContainer) -> void:
 			lbl.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
 			lbl.add_theme_color_override("font_color", UITheme.TEXT_WARM)
 			col.add_child(lbl)
+		if first:
+			BoardOverlay.add_recipes(self, col)
+			first = false
 		scroll.add_child(col)
 		_text_pages.append(col)
 	# Страница карты спектра
@@ -85,6 +91,7 @@ func _build_body(root: VBoxContainer) -> void:
 	_pages_holder.add_child(map_page)
 	_page_lbl = Label.new()
 	_page_lbl.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
+	_page_lbl.add_theme_color_override("font_color", UITheme.MUTED)
 	_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(_page_lbl)
 	_page_count = _text_pages.size() + 1
@@ -106,6 +113,8 @@ func _refresh() -> void:
 	for i: int in _text_pages.size():
 		(_text_pages[i] as Control).visible = i == _page
 	_spectrum.get_parent().visible = _page == _text_pages.size()
+	(_pages_holder.get_child(0) as ScrollContainer).visible = _page < _text_pages.size()
+	(_pages_holder.get_child(0) as ScrollContainer).scroll_vertical = 0
 	if _page == _text_pages.size():
 		_fill_spectrum()
 

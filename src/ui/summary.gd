@@ -14,15 +14,24 @@ var _btn_row: HBoxContainer
 
 
 func _init() -> void:
+	dismissible = false
 	panel_size = Vector2(760, 560)
 
 
 func _build_body(root: VBoxContainer) -> void:
 	add_header(root, "СМЕНА ОКОНЧЕНА")
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
 	_lines_box = VBoxContainer.new()
-	_lines_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(_lines_box)
-	_stats_label = add_label(root, "", UITheme.FONT_SIZE)
+	_lines_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lines_box.add_theme_constant_override("separation", 6)
+	scroll.add_child(_lines_box)
+	var stats_panel := PanelContainer.new()
+	stats_panel.add_theme_stylebox_override("panel", UITheme.make_box_style(UITheme.PANEL, UITheme.EDGE))
+	root.add_child(stats_panel)
+	_stats_label = add_label(stats_panel, "", UITheme.FONT_SIZE)
 	_phrase_label = add_label(root, "", UITheme.FONT_SIZE, UITheme.ACCENT)
 	_phrase_label.custom_minimum_size = Vector2(0, 60)
 	_btn_row = HBoxContainer.new()
@@ -44,6 +53,7 @@ func show_summary(s: Dictionary) -> void:
 		title_label.add_theme_color_override("font_color", UITheme.ACCENT)
 	# Строки заказов
 	for c: Node in _lines_box.get_children():
+		_lines_box.remove_child(c)
 		c.queue_free()
 	for line: Dictionary in s.get("lines", []):
 		var kind := String(line.get("kind", ""))
@@ -66,6 +76,7 @@ func show_summary(s: Dictionary) -> void:
 	_phrase_label.text = "«%s»" % DB.phrase(String(s.get("result_key", "ok")))
 	# Кнопки
 	for c: Node in _btn_row.get_children():
+		_btn_row.remove_child(c)
 		c.queue_free()
 	if fired:
 		var fired_note := add_label(_btn_row, "Пропуск сдайте охране.", UITheme.FONT_SIZE_SMALL, Color(0.7, 0.75, 0.8))

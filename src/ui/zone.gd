@@ -48,15 +48,23 @@ func setup(p_id: String, p_name: String, points: PackedVector2Array, p_fill: Col
 		for i: int in polygon.size():
 			polygon[i] = polygon[i] - minv
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_entered.connect(_on_enter)
 	mouse_exited.connect(_on_exit)
 	_label = Label.new()
 	_label.name = "NameLabel"
 	_label.text = display_name
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
 	_label.add_theme_color_override("font_color", UITheme.ACCENT)
+	_label.add_theme_constant_override("outline_size", 4)
+	_label.add_theme_color_override("font_outline_color", UITheme.PANEL)
 	_label.visible = false
 	add_child(_label)
+
+
+func _has_point(point: Vector2) -> bool:
+	return Geometry2D.is_point_in_polygon(point, polygon)
 
 
 func set_disabled(p_disabled: bool, hint: String = "") -> void:
@@ -103,7 +111,8 @@ func _draw() -> void:
 	draw_colored_polygon(polygon, fill)
 	var closed := polygon.duplicate()
 	closed.append(polygon[0])
-	draw_polyline(closed, border_color, 2.0, true)
+	if _hover:
+		draw_polyline(closed, border_color, 2.0, false)
 	if _hover and not disabled:
 		# внутренняя янтарная рамка-акцент
 		draw_rect(Rect2(Vector2.ZERO, size), Color(UITheme.ACCENT, 0.08), true)

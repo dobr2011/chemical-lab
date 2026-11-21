@@ -42,6 +42,7 @@ func build_runner() -> DayRunner:
 		"stocks": stocks_for_day(),
 		"reagents": DB.reagents,
 		"products": DB.products,
+		"recipes": DB.recipes_by_product,
 		"worker": DB.worker_by_id(worker_id),
 		"rules": DB.rules,
 		"events": DB.events_for(day),
@@ -84,7 +85,7 @@ func finish_day(summary: Dictionary) -> void:
 			warnings += 1
 		else:
 			warnings = 0
-		pending_upgrade = bool(summary.get("upgrade_ready", false))
+		pending_upgrade = bool(summary.get("upgrade_ready", false)) and (equipment_level == 0 or not autodoser_unlocked)
 	if autodoser_unlocked:
 		autodoser_charges_left = DB.autodoser_charges()
 	day += 1
@@ -92,35 +93,44 @@ func finish_day(summary: Dictionary) -> void:
 	save()
 
 
-## Включить «бессрочную практику»: дни после демо генерируются OrderGen-ом.
+func campaign_finished() -> bool:
+	return not endless and day >= int(DB.rule("endless.first_day", 6.0))
+
+
 func start_endless() -> void:
 	endless = true
 	day = maxi(day, int(DB.rule("endless.first_day", 6.0)))
 	pending_upgrade = false
+	save()
 
 
 ## Взять апгрейд (после дня с репутацией ≥80, §4.6).
 func take_upgrade(upgrade_id: String) -> void:
-	pending_upgrade = false
-	difficulty_shift += 1
-	if upgrade_id == "flask2":
+	if not pending_upgrade:
+		return
+	if upgrade_id == "flask2" and equipment_level == 0:
 		equipment_level = 1
-	elif upgrade_id == "autodoser":
+	elif upgrade_id == "autodoser" and not autodoser_unlocked:
 		autodoser_unlocked = true
 		autodoser_charges_left = DB.autodoser_charges()
+	else:
+		return
+	pending_upgrade = false
+	difficulty_shift += 1
+	save()
 	EventBus.upgrade_taken.emit(upgrade_id)
 
 
 ## Отказ от апгрейда (выбор не обязан улучшать).
 func skip_upgrade() -> void:
 	pending_upgrade = false
+	save()
 
 
 ## Начать текущий день заново: состояние как на утро того же дня.
 func restart_day() -> void:
 	reputation = int(day_start_snapshot.get("rep", reputation))
 	warnings = int(day_start_snapshot.get("warnings", warnings))
-	stocks = {}
 	pending_upgrade = false
 
 
@@ -154,6 +164,7 @@ func save() -> void:
 	cfg.set_value("state", "autodoser_charges_left", autodoser_charges_left)
 	cfg.set_value("state", "difficulty_shift", difficulty_shift)
 	cfg.set_value("state", "endless", endless)
+	cfg.set_value("state", "pending_upgrade", pending_upgrade)
 	cfg.set_value("state", "stocks", stocks)
 	cfg.set_value("state", "stats", stats)
 	cfg.save(SAVE_PATH)
@@ -172,12 +183,13 @@ func load_save() -> void:
 	autodoser_charges_left = int(cfg.get_value("state", "autodoser_charges_left", 0))
 	difficulty_shift = int(cfg.get_value("state", "difficulty_shift", 0))
 	endless = bool(cfg.get_value("state", "endless", false))
+	pending_upgrade = bool(cfg.get_value("state", "pending_upgrade", false))
 	var loaded_stocks: Variant = cfg.get_value("state", "stocks", {})
 	if loaded_stocks is Dictionary:
 		stocks = (loaded_stocks as Dictionary).duplicate(true)
 	var loaded_stats: Variant = cfg.get_value("state", "stats", {})
 	if loaded_stats is Dictionary:
-		stats = (loaded_stats as Dictionary).duplicate(true)
+		stats.merge(loaded_stats, true)
 
 
 func has_save() -> bool:

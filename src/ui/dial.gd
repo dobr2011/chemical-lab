@@ -10,7 +10,7 @@ var unit_label := "°C"
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(640, 90)
+	custom_minimum_size = Vector2(640, 116)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -41,29 +41,38 @@ func _to_px(v: float) -> float:
 
 
 func _draw() -> void:
-	var mid_y := size.y * 0.55
-	# ось
-	draw_line(Vector2(30, mid_y), Vector2(size.x - 30, mid_y), Color(0.5, 0.55, 0.6), 2.0)
-	# окно (зелёная зона)
-	var lx := _to_px(win.x)
-	var hx := _to_px(win.y)
-	draw_rect(Rect2(lx, mid_y - 18, maxf(4.0, hx - lx), 36), Color(UITheme.TERMINAL_GREEN, 0.28), true)
-	draw_line(Vector2(lx, mid_y - 20), Vector2(lx, mid_y + 20), UITheme.TERMINAL_GREEN, 2.0)
-	draw_line(Vector2(hx, mid_y - 20), Vector2(hx, mid_y + 20), UITheme.TERMINAL_GREEN, 2.0)
-	# стрелка
-	var ax := _to_px(arrow)
-	var col := UITheme.TERMINAL_GREEN if (arrow >= win.x and arrow <= win.y) else UITheme.DANGER
-	var tri := PackedVector2Array([Vector2(ax, mid_y - 30), Vector2(ax - 9, mid_y - 46), Vector2(ax + 9, mid_y - 46)])
-	draw_colored_polygon(tri, col)
-	draw_line(Vector2(ax, mid_y - 30), Vector2(ax, mid_y + 24), col, 2.0)
-	# подписи концов оси
-	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(30, size.y - 6), "%s %s" % [_fmt(axis.x), unit_label], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.55, 0.6, 0.65))
-	draw_string(font, Vector2(size.x - 110, size.y - 6), "%s %s" % [_fmt(axis.y), unit_label], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.55, 0.6, 0.65))
-	draw_string(font, Vector2((lx + hx) * 0.5 - 40, mid_y + 40), "окно", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UITheme.TERMINAL_GREEN, 0.9))
-	# тревога
+	var mid_y := floorf(size.y * 0.48)
+	var track := Rect2(30, mid_y - 12, size.x - 60, 24)
+	draw_rect(track, UITheme.ROOM_BG)
+	var outline := UITheme.EDGE
 	if alert > 0.0:
-		draw_rect(Rect2(Vector2(20, 8), Vector2(size.x - 40, size.y - 12)), Color(UITheme.DANGER, 0.5 * alert), false, 3.0)
+		outline = outline.lerp(UITheme.DANGER, alert)
+	draw_rect(track, outline, false, 2)
+	for step in range(1, 60):
+		var x := floorf(track.position.x + track.size.x * step / 60.0)
+		var height := 12.0 if step % 6 == 0 else 5.0
+		draw_line(Vector2(x, mid_y + 9 - height), Vector2(x, mid_y + 9), UITheme.EDGE)
+
+	var font := UITheme.PIXEL_FONT
+	var left_label := "%s %s" % [_fmt(axis.x), unit_label]
+	var right_label := "%s %s" % [_fmt(axis.y), unit_label]
+	var text_y := mid_y + 41
+	draw_string(font, Vector2(12, text_y), left_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, UITheme.MUTED)
+	draw_string(font, Vector2(size.x - 110, text_y), right_label, HORIZONTAL_ALIGNMENT_RIGHT, 98, 21, UITheme.MUTED)
+	if win.y > win.x:
+		var lx := _to_px(win.x)
+		var hx := _to_px(win.y)
+		var tolerance := Rect2(lx, mid_y - 20, maxf(4.0, hx - lx), 40)
+		draw_rect(tolerance, Color(UITheme.TERMINAL_GREEN, 0.25))
+		draw_rect(tolerance, UITheme.TERMINAL_GREEN, false, 2)
+		var center := (lx + hx) * 0.5
+		draw_string(font, Vector2(center - 40, text_y), "ОКНО", HORIZONTAL_ALIGNMENT_CENTER, 80, 19, UITheme.TERMINAL_GREEN)
+	if arrow >= axis.x and arrow <= axis.y:
+		var ax := _to_px(arrow)
+		var col := UITheme.TERMINAL_GREEN if arrow >= win.x and arrow <= win.y else UITheme.DANGER
+		var tip := Vector2(ax, mid_y - 12)
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-11, -24), tip + Vector2(11, -24)]), col)
+		draw_line(tip, Vector2(ax, mid_y + 16), col, 3)
 
 
 func _fmt(v: float) -> String:

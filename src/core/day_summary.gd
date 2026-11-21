@@ -5,7 +5,7 @@ extends RefCounted
 
 
 static func build(runner: DayRunner) -> Dictionary:
-	var rep_start := runner.reputation
+	var rep_start := runner.morning_rep
 	var unaccepted := runner.offered_count()
 	if unaccepted > 0:
 		runner.reputation += int(runner._rule("reputation.reject_order", -5.0)) * unaccepted

@@ -1,0 +1,37 @@
+Chemical Lab — recorded sound effects
+
+The source recordings below are available under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The game uses excerpts from the public listening copies. Excerpts were
+trimmed, converted to mono PCM WAV, and adjusted for volume, fades, or loops.
+
+reactor-boil.wav — Really strong boiling water — MisterJohnson69
+https://freesound.org/people/MisterJohnson69/sounds/828971/
+
+bubble.wav — Boiling Pot of Water — monsterthing
+https://freesound.org/people/monsterthing/sounds/456382/
+
+autoclave-steam.wav — PRESSURE COOKER — SamuelGremaud
+https://freesound.org/people/SamuelGremaud/sounds/462922/
+
+autoclave-vent.wav — steam_burst.wav — pengo_au (from a recording by reinsamba)
+https://freesound.org/people/pengo_au/sounds/90143/
+
+pour.wav — pouring water 2015.wav — bart1234567
+https://freesound.org/people/bart1234567/sounds/319963/
+
+pneumo.wav — release_air_pffft.wav — reg7783
+https://freesound.org/people/reg7783/sounds/131302/
+
+mouse-click.wav, text-click.wav — mouse-click-single-00.flac — pbimal
+https://freesound.org/people/pbimal/sounds/534103/
+
+bell.wav — desk bell center.mp3 — tonmayster
+https://freesound.org/people/tonmayster/sounds/685111/
+
+alarm.wav — Microwave beep.wav — Sami Kullström
+https://freesound.org/people/Sami_Kullstr%C3%B6m/sounds/388044/
+
+door.wav — Opening/Closing Microwave and Beep — justamudkip
+https://freesound.org/people/justamudkip/sounds/840879/

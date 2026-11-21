@@ -10,6 +10,8 @@ var panel: PanelContainer
 var body: Control
 var title := ""
 var title_label: Label
+var dismissible := true
+var backdrop := UITheme.DIM
 
 
 func _ready() -> void:
@@ -20,17 +22,18 @@ func _ready() -> void:
 	# Подложка затемнения
 	var dim := ColorRect.new()
 	dim.name = "Dim"
-	dim.color = Color(0, 0, 0, 0.55)
+	dim.color = backdrop
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	# Панель
 	panel = PanelContainer.new()
 	panel.name = "Panel"
-	var style := UITheme.make_box_style(Color(0.03, 0.04, 0.06, 0.98), UITheme.TEXT_WARM)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	panel.add_theme_stylebox_override("panel", UITheme.make_pixel_panel(18))
 	add_child(panel)
 	body = VBoxContainer.new()
 	body.name = "Body"
+	body.add_theme_constant_override("separation", 10)
 	panel.add_child(body)
 	panel.custom_minimum_size = panel_size
 	_build_body(body)
@@ -60,6 +63,12 @@ func _build_body(_root: VBoxContainer) -> void:
 func add_header(root: VBoxContainer, p_title: String) -> void:
 	title = p_title
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	var marker := Label.new()
+	marker.text = "▼"
+	marker.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_BIG)
+	marker.add_theme_color_override("font_color", UITheme.ACCENT)
+	head.add_child(marker)
 	var lbl := Label.new()
 	lbl.text = title
 	lbl.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_BIG)
@@ -67,27 +76,42 @@ func add_header(root: VBoxContainer, p_title: String) -> void:
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(lbl)
 	title_label = lbl
+	root.add_child(head)
+	if not dismissible:
+		return
 	var close := Button.new()
-	close.text = "[ x ]"
+	close.text = "✕"
+	close.tooltip_text = "Закрыть"
+	close.custom_minimum_size = Vector2(42, 36)
 	close.flat = true
 	close.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_BIG)
 	close.add_theme_color_override("font_color", UITheme.TEXT_WARM)
 	close.add_theme_color_override("font_hover_color", UITheme.DANGER)
-	close.focus_mode = Control.FOCUS_NONE
+	close.focus_mode = Control.FOCUS_ALL
 	close.pressed.connect(close_panel)
 	head.add_child(close)
-	root.add_child(head)
 
 
 func add_button(root: Control, text: String, on_pressed: Callable, accent: bool = false) -> Button:
 	var btn := Button.new()
-	btn.text = text
-	btn.flat = true
-	btn.focus_mode = Control.FOCUS_NONE
+	btn.text = text.trim_prefix("[ ").trim_suffix(" ]")
+	match btn.text:
+		"СЛИТЬ":
+			btn.text = "↓  " + btn.text
+		"ГОТОВО":
+			btn.text = "✓  " + btn.text
+		"ОТМЕНА":
+			btn.text = "↶  " + btn.text
+		"ОТПРАВИТЬ ПНЕВМОПОЧТОЙ":
+			btn.text = "→  " + btn.text
+	btn.focus_mode = Control.FOCUS_ALL
 	var color := UITheme.ACCENT if accent else UITheme.TEXT_WARM
 	btn.add_theme_color_override("font_color", color)
 	btn.add_theme_color_override("font_hover_color", UITheme.ACCENT if not accent else UITheme.TEXT_WARM)
 	btn.add_theme_font_size_override("font_size", UITheme.FONT_SIZE)
+	btn.custom_minimum_size.y = 38
+	if accent:
+		UITheme.tint_action(btn, color)
 	btn.pressed.connect(func() -> void:
 		AudioBus.play("click")
 		on_pressed.call()

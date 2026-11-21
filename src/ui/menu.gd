@@ -3,23 +3,23 @@
 class_name MenuScreen
 extends Control
 
-var _hint: Label
-var _blink := 0.0
-
-
 func _ready() -> void:
 	# Корневой Control сцены не растягивается сам — задаём размер вьюпорта явно
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	size = get_viewport_rect().size
-	var bg := ColorRect.new()
-	bg.color = Color.BLACK
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = UITheme.build()
+	var bg := RoomArt.new()
 	add_child(bg)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var panel := PanelContainer.new()
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	panel.custom_minimum_size.x = 588
+	panel.add_theme_stylebox_override("panel", UITheme.make_pixel_panel(32))
+	center.add_child(panel)
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 18)
-	add_child(box)
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
 	var title := Label.new()
 	title.text = "CHEMICAL LAB"
 	title.add_theme_font_size_override("font_size", 72)
@@ -27,48 +27,40 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "Одна комната. Смена 08:00–18:00. Точность решает."
+	subtitle.text = "Лабораторная смена 08:00–18:00"
 	subtitle.add_theme_font_size_override("font_size", UITheme.FONT_SIZE)
 	subtitle.add_theme_color_override("font_color", UITheme.TEXT_WARM)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(subtitle)
-	_hint = Label.new()
-	_hint.text = "▼"
-	_hint.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_BIG)
-	_hint.add_theme_color_override("font_color", UITheme.TEXT_WARM)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_hint)
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 24)
+	spacer.custom_minimum_size.y = 8
 	box.add_child(spacer)
-	if GameState.has_save():
-		_add_btn(box, "[ ПРОДОЛЖИТЬ СМЕНУ ]", _on_continue, true)
-	_add_btn(box, "[ НОВАЯ СМЕНА ]", _on_start)
-	_add_btn(box, "[ ВЫХОД ]", _on_quit)
+	var can_continue := GameState.has_save()
+	if can_continue:
+		_add_btn(box, "Продолжить смену", _on_continue, true)
+	_add_btn(box, "НОВАЯ СМЕНА", _on_start, not can_continue)
+	_add_btn(box, "Выход", _on_quit)
 	_add_volume(box)
 	var footer := Label.new()
-	footer.text = "НТО РКИ 2026–2027 · демо · Godot 4.7.2 · Pixelify Sans (OFL)"
+	footer.text = "Chemical Lab  ·  НТО РКИ 2026-2027"
 	footer.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
-	footer.add_theme_color_override("font_color", Color(0.45, 0.5, 0.55))
+	footer.add_theme_color_override("font_color", UITheme.TEXT_WARM)
 	footer.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.offset_top = -40
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(footer)
 
 
-func _process(delta: float) -> void:
-	_blink += delta
-	_hint.visible = fmod(_blink, 1.0) < 0.6
-
-
 func _add_btn(root: Control, text: String, handler: Callable, accent := false) -> void:
 	var btn := Button.new()
 	btn.text = text
-	btn.flat = true
-	btn.focus_mode = Control.FOCUS_NONE
+	btn.flat = false
+	btn.custom_minimum_size.y = 46
 	btn.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_BIG)
 	btn.add_theme_color_override("font_color", UITheme.ACCENT if accent else UITheme.TEXT_WARM)
 	btn.add_theme_color_override("font_hover_color", UITheme.TEXT_WARM if accent else UITheme.ACCENT)
+	if accent:
+		UITheme.tint_action(btn, UITheme.ACCENT)
 	btn.pressed.connect(handler)
 	root.add_child(btn)
 
@@ -89,7 +81,7 @@ func _add_volume(root: Control) -> void:
 	slider.step = 0.05
 	slider.value = Settings.master_volume
 	slider.custom_minimum_size = Vector2(180, 24)
-	slider.focus_mode = Control.FOCUS_NONE
+	slider.focus_mode = Control.FOCUS_ALL
 	slider.value_changed.connect(func(v: float) -> void:
 		Settings.set_volume(v)
 		AudioBus.play("blip")

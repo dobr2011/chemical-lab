@@ -160,6 +160,7 @@ func _run() -> void:
 	check(room.reactor.runner.pending_run.has("product_id"), "pending_run создан")
 	var win: Array = room.reactor.runner.pending_run["window"]
 	var center := (float(win[0]) + float(win[1])) * 0.5
+	room.reactor.power_btn.pressed.emit()
 	room.reactor.drift_override = 1.0
 	for i: int in 16:
 		room.reactor.slider.value = center
@@ -184,6 +185,7 @@ func _run() -> void:
 	room._open_device("microreactor")
 	room.reactor._launch("p_luminal3")
 	room.reactor.drift_override = 0.0
+	room.reactor.power_btn.pressed.emit()
 	room.reactor.slider.value = 10.0
 	room.reactor.slider_base = 10.0
 	for i: int in 7:
@@ -248,7 +250,7 @@ func _run() -> void:
 	check(String(tut_steps[2]["until"]) == "order_taken", "третий шаг ждёт принятия заказа")
 
 	# SFX: процедурные звуки загружены и играют без падений
-	check(AudioBus.streams.size() == 7, "7 процедурных WAV загружено (%d)" % AudioBus.streams.size())
+	check(AudioBus.streams.size() == 11, "11 звуковых записей загружено (%d)" % AudioBus.streams.size())
 	AudioBus.play("blip")
 	AudioBus.play("doomer")
 
@@ -298,4 +300,8 @@ func _run() -> void:
 	menu.queue_free()
 
 	print("=== UI smoke: %d проверок, %d ошибок ===" % [checks, failures])
+	AudioBus.stop_all_loops()
+	for player: AudioStreamPlayer in AudioBus.players.values():
+		player.stop()
+	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0 if failures == 0 else 1)

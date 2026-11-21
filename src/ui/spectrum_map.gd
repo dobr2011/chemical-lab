@@ -11,7 +11,9 @@ var radius := 1.5
 var point := Vector2(0.0, 0.0)
 var trail: PackedVector2Array = PackedVector2Array()
 var show_target := true
+var show_point := true
 var target_ring_pulse := 0.0  # 1.0 — пульс при попадании в допуск
+var _reagents: Dictionary = {}
 
 
 func _ready() -> void:
@@ -36,6 +38,11 @@ func set_trail(points: Array) -> void:
 	for p: Variant in points:
 		if p is Vector2:
 			trail.append(p)
+	queue_redraw()
+
+
+func set_reagents(reagents: Dictionary) -> void:
+	_reagents = reagents
 	queue_redraw()
 
 
@@ -71,10 +78,13 @@ func _draw() -> void:
 	draw_line(Vector2(mid_x, 0), Vector2(mid_x, w.y), Color(0.35, 0.4, 0.45), 1.0)
 	draw_line(Vector2(0, mid_y), Vector2(w.x, mid_y), Color(0.35, 0.4, 0.45), 1.0)
 	# Подписи осей
-	var font := ThemeDB.fallback_font
+	var font := UITheme.PIXEL_FONT
 	draw_string(font, Vector2(6, 14), "реактивность +100", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.5, 0.55, 0.6))
 	draw_string(font, Vector2(6, w.y - 6), "−100", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.5, 0.55, 0.6))
 	draw_string(font, Vector2(w.x - 30, mid_y - 6), "pH→", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.5, 0.55, 0.6))
+	for reagent: Dictionary in _reagents.values():
+		var coords := to_local_coords(Vector2(float(reagent.get("ph", 7.0)), float(reagent.get("reactivity", 0.0))))
+		draw_rect(Rect2(coords.round() - Vector2(2, 2), Vector2(4, 4)), UITheme.reagent_color(reagent))
 	# Тропинка точки смеси
 	if trail.size() >= 2:
 		var pts := PackedVector2Array()
@@ -92,6 +102,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_circle(center, 3.0, col)
 	# Точка смеси
-	var pp := to_local_coords(point)
-	draw_circle(pp, 5.0, UITheme.TERMINAL_GREEN)
-	draw_circle(pp, 2.0, Color.WHITE)
+	if show_point:
+		var pp := to_local_coords(point)
+		draw_circle(pp, 5.0, UITheme.TERMINAL_GREEN)
+		draw_circle(pp, 2.0, Color.WHITE)

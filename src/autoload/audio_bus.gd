@@ -1,5 +1,4 @@
-## AudioBus (autoload): проигрывание процедурных WAV из assets/sfx (§7.4).
-## Если файлы не сгенерированы — игра молчит, это не блокер.
+## AudioBus (autoload): проигрывание звуковых записей из assets/sfx/recorded.
 extends Node
 
 var streams: Dictionary = {}
@@ -41,7 +40,7 @@ func play(name: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	player.play()
 
 
-## Зацикленный звук (струя налива). Останов — stop_loop().
+## Зацикленная запись прибора. Останов — stop_loop().
 func play_loop(name: String, volume_db: float = -6.0) -> void:
 	if not streams.has(name) or loop_players.has(name):
 		return

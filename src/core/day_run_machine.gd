@@ -29,15 +29,14 @@ static func start(runner: DayRunner, product_id: String) -> Dictionary:
 	var base := OrderEvaluator.base_window_for(product, vessel)
 	if base.is_empty():
 		return {"ok": false, "error": "no_window"}
-	var spend := _spend_for_vessel(runner, vessel)
-	if not spend["ok"]:
-		return spend
-	var radius := OrderEvaluator.effective_radius(float(product.get("radius", 1.0)), runner.difficulty_shift, runner._rule("upgrade_shift.radius_mult", 0.85))
-	var target := Vector2(float(product.get("target_ph", 7.0)), float(product.get("target_reactivity", 0.0)))
-	var q1 := OrderEvaluator.q1_for(runner.flask.point(runner.reagents), target, radius)
+	var cost := runner._rule("time_cost.send_min", 5.0)
+	for stage: String in chain:
+		cost += _stage_cost(runner, stage)
+	if not runner.can_spend(cost):
+		return {"ok": false, "error": "no_time"}
+	runner.spend_minutes(_stage_cost(runner, vessel))
+	var q1 := runner.mix_quality(product_id)
 	var contaminated := runner._flask_contaminated()
-	if contaminated:
-		q1 = 0.0  # мутный реагент портит любую смесь (§4.7)
 	runner.pending_run = {
 		"product_id": product_id, "q1": q1, "vessel": vessel, "stage": 0,
 		"q2s": [], "seconds": runner._rule("run_seconds", 8.0),
@@ -53,7 +52,6 @@ static func start(runner: DayRunner, product_id: String) -> Dictionary:
 static func report(runner: DayRunner, q2_stage: float) -> Dictionary:
 	if runner.pending_run.is_empty():
 		return {"ok": false, "error": "no_run"}
-	(runner.pending_run["q2s"] as Array).append(clampf(q2_stage, 0.0, 1.0))
 	var product: Dictionary = runner.products.get(String(runner.pending_run["product_id"]), {})
 	var chain := OrderEvaluator.vessel_chain(product)
 	var next_stage := int(runner.pending_run["stage"]) + 1
@@ -62,15 +60,16 @@ static func report(runner: DayRunner, q2_stage: float) -> Dictionary:
 		var base := OrderEvaluator.base_window_for(product, vessel)
 		if base.is_empty():
 			return {"ok": false, "error": "no_window"}
-		var spend := _spend_for_vessel(runner, vessel)
-		if not spend["ok"]:
-			return spend
+		if not runner.spend_minutes(_stage_cost(runner, vessel)):
+			return {"ok": false, "error": "no_time"}
+		(runner.pending_run["q2s"] as Array).append(clampf(q2_stage, 0.0, 1.0))
 		var q1 := float(runner.pending_run["q1"])
 		runner.pending_run["stage"] = next_stage
 		runner.pending_run["vessel"] = vessel
 		runner.pending_run["window"] = OrderEvaluator.window_for(q1, base, runner._rule("window.lo_mult", 0.6), runner._rule("window.hi_mult", 0.8))
 		return {"ok": true, "next": true, "vessel": vessel, "window": runner.pending_run["window"], "seconds": runner.pending_run["seconds"]}
 	# Финал: средняя доля по ступеням -> качество партии
+	(runner.pending_run["q2s"] as Array).append(clampf(q2_stage, 0.0, 1.0))
 	var avg := 0.0
 	for v: float in runner.pending_run["q2s"]:
 		avg += v
@@ -89,13 +88,9 @@ static func cancel(runner: DayRunner) -> void:
 	runner.pending_run = {}
 
 
-static func _spend_for_vessel(runner: DayRunner, vessel: String) -> Dictionary:
+static func _stage_cost(runner: DayRunner, vessel: String) -> float:
 	var key := "time_cost.microreactor_min" if vessel == "microreactor" else "time_cost.autoclave_min"
-	var cost := runner._rule(key, 60.0)
-	if not runner.can_spend(cost):
-		return {"ok": false, "error": "no_time"}
-	runner.spend_minutes(cost)
-	return {"ok": true}
+	return runner._rule(key, 60.0)
 
 
 static func _forbidden_for(runner: DayRunner, product_id: String) -> String:

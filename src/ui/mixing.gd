@@ -44,7 +44,7 @@ func _build_body(root: VBoxContainer) -> void:
 	root.add_child(cols)
 	# Левая колонка: бутыли
 	var left := VBoxContainer.new()
-	var left_title := add_label(left, "РЕАГЕНТЫ (клик — указать объём налива)", UITheme.FONT_SIZE_SMALL, Color(0.7, 0.75, 0.8))
+	var left_title := add_label(left, "Реагенты · выберите бутыль", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
 	left_title.custom_minimum_size = Vector2(300, 24)
 	_bottles = GridContainer.new()
 	_bottles.columns = 2
@@ -66,19 +66,32 @@ func _build_body(root: VBoxContainer) -> void:
 	# Правая колонка: спектр
 	var right := VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_BEGIN
-	var right_title := add_label(right, "КАРТА СПЕКТРА", UITheme.FONT_SIZE_SMALL, Color(0.7, 0.75, 0.8))
+	var right_title := add_label(right, "Карта спектра", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
 	right_title.custom_minimum_size = Vector2(380, 24)
 	map = SpectrumMap.new()
-	map.custom_minimum_size = Vector2(380, 300)
 	right.add_child(map)
+	map.custom_minimum_size = Vector2(380, 244)
+	map.set_reagents(DB.reagents)
+	add_label(right, "Цвета реагентов", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
+	var palette := HBoxContainer.new()
+	palette.add_theme_constant_override("separation", 3)
+	for reagent: Dictionary in DB.reagents.values():
+		var swatch := ColorRect.new()
+		swatch.color = UITheme.reagent_color(reagent)
+		swatch.custom_minimum_size.y = 12
+		swatch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		swatch.mouse_filter = Control.MOUSE_FILTER_PASS
+		swatch.tooltip_text = String(reagent.get("name", ""))
+		palette.add_child(swatch)
+	right.add_child(palette)
 	q1_label = add_label(right, "", UITheme.FONT_SIZE, UITheme.TERMINAL_GREEN)
 	alt_label = add_label(right, "", UITheme.FONT_SIZE_SMALL, Color("#ff8ab0"))
 	alt_label.custom_minimum_size = Vector2(380, 56)
 	var btn_col := VBoxContainer.new()
 	btn_col.add_theme_constant_override("separation", 4)
-	add_button(btn_col, "[ СЛИТЬ ]", _drain).add_theme_color_override("font_color", UITheme.DANGER)
+	UITheme.tint_action(add_button(btn_col, "[ СЛИТЬ ]", _drain), UITheme.DANGER)
 	autodoser_btn = add_button(btn_col, "[ АВТОДОЗАТОР ]", _use_autodoser, true)
-	add_button(btn_col, "[ ГОТОВО ]", close_panel)
+	UITheme.tint_action(add_button(btn_col, "[ ГОТОВО ]", close_panel), UITheme.TERMINAL_GREEN)
 	right.add_child(btn_col)
 	cols.add_child(right)
 	_build_pour_dialog()
@@ -88,7 +101,7 @@ func _build_body(root: VBoxContainer) -> void:
 func _build_pour_dialog() -> void:
 	_pour_dim = ColorRect.new()
 	_pour_dim.name = "PourDim"
-	_pour_dim.color = Color(0, 0, 0, 0.55)
+	_pour_dim.color = UITheme.DIM
 	_pour_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pour_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_pour_dim.visible = false
@@ -100,8 +113,8 @@ func _build_pour_dialog() -> void:
 	_pour_dim.add_child(center)
 	_pour_dialog = PanelContainer.new()
 	_pour_dialog.name = "PourDialog"
-	var style := UITheme.make_box_style(Color(0.03, 0.04, 0.06, 0.98), UITheme.ACCENT)
-	_pour_dialog.add_theme_stylebox_override("panel", style)
+	_pour_dialog.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pour_dialog.add_theme_stylebox_override("panel", UITheme.make_pixel_panel(22))
 	_pour_dialog.mouse_filter = Control.MOUSE_FILTER_STOP
 	_pour_dialog.visible = false
 	center.add_child(_pour_dialog)
@@ -111,7 +124,7 @@ func _build_pour_dialog() -> void:
 	_pour_dialog.add_child(box)
 	_pour_title = add_label(box, "", UITheme.FONT_SIZE_BIG, UITheme.ACCENT)
 	_pour_title.custom_minimum_size = Vector2(440, 34)  # autowrap-лейблу без ширины min-height взлетает до тысяч px
-	_pour_info = add_label(box, "", UITheme.FONT_SIZE_SMALL, Color(0.7, 0.75, 0.8))
+	_pour_info = add_label(box, "", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
 	_pour_info.custom_minimum_size = Vector2(440, 56)
 	_pour_ml_label = add_label(box, "0.0 мл", UITheme.FONT_SIZE_BIG, UITheme.TEXT_WARM)
 	_pour_ml_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -121,7 +134,7 @@ func _build_pour_dialog() -> void:
 	for cfg: Array in [["−10", -10.0], ["−5", -5.0], ["−1", -1.0], ["+1", 1.0], ["+5", 5.0], ["+10", 10.0]]:
 		var b := Button.new()
 		b.text = cfg[0]
-		b.flat = true
+		b.flat = false
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", UITheme.FONT_SIZE)
 		b.add_theme_color_override("font_color", UITheme.TEXT_WARM)
@@ -136,7 +149,7 @@ func _build_pour_dialog() -> void:
 	for v: int in [5, 10, 15, 20, 25, 30, 40]:
 		var b2 := Button.new()
 		b2.text = str(v)
-		b2.flat = true
+		b2.flat = false
 		b2.focus_mode = Control.FOCUS_NONE
 		b2.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
 		b2.add_theme_color_override("font_color", Color(0.7, 0.75, 0.8))
@@ -320,10 +333,29 @@ func _error_text(code: String) -> String:
 
 # --- Отображение ---
 func set_runner(p_runner: DayRunner) -> void:
+	if runner != p_runner:
+		selected_product_id = ""
+		trail.clear()
+		status.text = ""
+		_close_pour_dialog()
+		for id: String in _bottle_by_id:
+			(_bottle_by_id[id] as BottleButton).setup(id, DB.get_reagent(id), float(p_runner.stocks[id]), p_runner.is_contaminated(id))
 	runner = p_runner
 
 
 func _selected_recipe() -> Dictionary:
+	var blocked := runner.contaminated_list()
+	for order: Dictionary in runner.taken_open():
+		if String(order["product_id"]) == selected_product_id:
+			blocked.append(String(order.get("forbid_reagent", "")))
+	for recipe: Dictionary in DB.all_recipes(selected_product_id):
+		var allowed := true
+		for step: Dictionary in recipe["steps"]:
+			if step["reagent"] in blocked:
+				allowed = false
+				break
+		if allowed:
+			return recipe
 	return DB.main_recipe(selected_product_id)
 
 
@@ -351,6 +383,7 @@ func _rebuild_bottles() -> void:
 
 func _rebuild_targets() -> void:
 	for c: Node in target_row.get_children():
+		target_row.remove_child(c)
 		c.queue_free()
 	if runner == null:
 		return
@@ -359,13 +392,21 @@ func _rebuild_targets() -> void:
 	lbl.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
 	lbl.add_theme_color_override("font_color", Color(0.7, 0.75, 0.8))
 	target_row.add_child(lbl)
+	var open := runner.taken_open()
+	if open.is_empty():
+		add_label(target_row, "Свободная смесь", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
+	var targets: Array = []
+	for order: Dictionary in open:
+		targets.append(order["product_id"])
+	if selected_product_id not in targets:
+		selected_product_id = "" if targets.is_empty() else String(targets[0])
 	for o: Dictionary in runner.taken_open():
 		var pid := String(o["product_id"])
 		var product := DB.get_product(pid)
 		var btn := Button.new()
 		var is_sel := pid == selected_product_id
 		btn.text = "%s (кач. ≥%d)%s" % [product.get("name", "?"), int(o["min_quality"]), " ◄" if is_sel else ""]
-		btn.flat = true
+		btn.flat = false
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.add_theme_color_override("font_color", UITheme.ACCENT if is_sel else UITheme.TEXT_WARM)
 		btn.pressed.connect(func() -> void:
@@ -375,8 +416,6 @@ func _rebuild_targets() -> void:
 			AudioBus.play("click")
 		)
 		target_row.add_child(btn)
-	if selected_product_id == "" and not runner.taken_open().is_empty():
-		selected_product_id = String(runner.taken_open()[0]["product_id"])
 
 
 func _update_mixture_view() -> void:
@@ -387,8 +426,10 @@ func _update_mixture_view() -> void:
 	flask_view.set_liquid(total / mix.max_ml, mix.color(DB.reagents) if not mix.is_empty() else Color(0, 0, 0, 0))
 	counter.text = "%.1f / %.0f мл" % [total, mix.max_ml]
 	var point := mix.point(DB.reagents)
+	map.show_point = not mix.is_empty()
 	map.set_point(point)
-	trail.append(point)
+	if map.show_point:
+		trail.append(point)
 	if trail.size() > 240:
 		trail.pop_front()
 	map.set_trail(trail)
@@ -397,7 +438,7 @@ func _update_mixture_view() -> void:
 
 func _recipe_need(reagent_id: String) -> float:
 	var rec := _selected_recipe()
-	for st: Dictionary in rec["steps"]:
+	for st: Dictionary in rec.get("steps", []):
 		if String(st["reagent"]) == reagent_id:
 			return float(st["ml"])
 	return 0.0
@@ -408,18 +449,20 @@ func _update_q1() -> void:
 		return
 	var product := DB.get_product(selected_product_id)
 	if product.is_empty() or runner.flask.is_empty():
-		q1_label.text = "Цель не выбрана — смесь свободная."
+		q1_label.text = "Колба пуста." if runner.flask.is_empty() else "Выберите заказ в терминале."
 		return
-	var radius := OrderEvaluator.effective_radius(float(product["radius"]), runner.difficulty_shift, float(DB.rule("upgrade_shift.radius_mult", 0.85)))
-	var q1 := OrderEvaluator.q1_for(runner.flask.point(DB.reagents), Vector2(float(product["target_ph"]), float(product["target_reactivity"])), radius)
+	var q1 := runner.mix_quality(selected_product_id)
 	q1_label.text = "Чистота смеси: %d%%  (окно режима: %s)" % [int(round(q1 * 100.0)), "широкое" if q1 > 0.75 else ("обычное" if q1 > 0.4 else "узкое")]
 
 
 func _update_target_info() -> void:
 	var product := DB.get_product(selected_product_id)
+	map.show_target = not product.is_empty()
 	if product.is_empty():
 		alt_label.text = ""
+		map.queue_redraw()
 		return
+	map.set_target(Vector2(float(product["target_ph"]), float(product["target_reactivity"])), float(product["radius"]))
 	var sb := "Цель: pH %s · реактивность %s" % ["%.1f" % float(product["target_ph"]), "%.1f" % float(product["target_reactivity"])]
 	# Запрещённый реагент открытого заказа на этот продукт
 	for o: Dictionary in runner.taken_open():

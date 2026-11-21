@@ -17,7 +17,7 @@ func make_runner(rep: int = 50, warn: int = 0) -> DayRunner:
 	runner.setup({
 		"day": 1, "orders": orders, "stocks": stocks,
 		"reagents": db.reagents, "products": db.products,
-		"worker": db.workers[0], "rules": db.rules, "events": [],
+		"recipes": db.recipes_by_product, "worker": db.workers[0], "rules": db.rules, "events": [],
 		"flask_level": 0, "flask_jitter_mult": 1.0, "autodoser_charges": 1,
 		"difficulty_shift": 0, "reputation": rep, "warnings": warn,
 	})
@@ -152,7 +152,7 @@ func run() -> Dictionary:
 	runner9.setup({
 		"day": 3, "orders": orders3, "stocks": stocks3,
 		"reagents": db3.reagents, "products": db3.products,
-		"worker": db3.workers[0], "rules": db3.rules,
+		"recipes": db3.recipes_by_product, "worker": db3.workers[0], "rules": db3.rules,
 		"events": db3.events_for(3),
 		"flask_level": 0, "flask_jitter_mult": 1.0, "autodoser_charges": 0,
 		"difficulty_shift": 0, "reputation": 50, "warnings": 0,
@@ -239,6 +239,41 @@ func run() -> Dictionary:
 	runner14.pour_ml("r_gydrolit", 40.0)
 	var ok14 := runner14.start_run("p_luminal3")
 	check(bool(ok14["ok"]), "прогон проходит без запрещённого реагента")
+	var retry := make_runner()
+	retry.accept_order("d1_o1")
+	for step: Dictionary in rec["steps"]:
+		retry.pour_ml(step["reagent"], float(step["ml"]) * 0.02)
+	check(retry.mix_quality("p_luminal3") < 0.03, "недолив не проходит по одной пропорции")
+	retry.start_run("p_luminal3")
+	retry.report_run(1.0)
+	check(not retry.close_batch()["passed"] and retry.money == 0, "за брак нет оплаты")
+	check(retry.accept_order("d1_o1"), "терминал принимает повтор после брака")
+	pour_recipe(retry, rec)
+	retry.start_run("p_luminal3")
+	retry.report_run(1.0)
+	check(retry.close_batch()["passed"] and retry.closed_orders == 1, "исправленная партия закрывает заказ")
+	check(not retry.accept_order("d1_o1"), "успешный заказ повторно не оплачивается")
+	var late := make_runner()
+	pour_recipe(late, db.main_recipe("p_omega"))
+	late.minute = late.shift_end() - 100
+	check(not late.start_run("p_omega")["ok"] and not late.flask.is_empty(), "обе ступени и отправка должны помещаться в смену")
+	for day_no in range(1, 6):
+		var shift := make_runner()
+		shift.day_events = db.events_for(day_no)
+		shift.orders = db.day_data(day_no)["orders"].duplicate(true)
+		for order: Dictionary in shift.orders:
+			var pid := String(order["product_id"])
+			shift.accept_order(order["id"])
+			var recipe: Dictionary = db.main_recipe(pid)
+			if pid == "p_kataliz_m":
+				recipe = _alt_recipe(db, pid)
+			check(pour_recipe(shift, recipe), "день %d: запаса хватает на %s" % [day_no, pid])
+			check(shift.start_run(pid)["ok"], "день %d: прибор доступен" % day_no)
+			for vessel in OrderEvaluator.vessel_chain(db.get_product(pid)):
+				check(shift.pending_run.get("vessel") == vessel, "день %d: ступень %s" % [day_no, vessel])
+				shift.report_run(1.0)
+			check(shift.close_batch().get("passed", false), "день %d: завершён %s" % [day_no, pid])
+		check(shift.closed_orders == shift.orders.size(), "все заказы смены %d выполнимы" % day_no)
 	return finish()
 
 

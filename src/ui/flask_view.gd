@@ -37,46 +37,56 @@ func set_counter(text: String) -> void:
 
 
 func _draw() -> void:
-	var w := size
-	var cx := w.x * 0.5
-	var top_y := 20.0
-	var bottom_y := w.y - 40.0
-	var glass := Color(0.72, 0.86, 0.92, 0.20)
-	var glass_edge := Color(0.62, 0.78, 0.85, 0.65)
-	# Колба: горло + конус + тело (как в комнате)
-	var body := PackedVector2Array([
-		Vector2(cx - 22, top_y), Vector2(cx + 22, top_y), Vector2(cx + 22, top_y + 38),
-		Vector2(cx + 62, bottom_y - 22), Vector2(cx + 62, bottom_y), Vector2(cx - 62, bottom_y),
-		Vector2(cx - 62, bottom_y - 22), Vector2(cx - 22, top_y + 38),
-	])
-	draw_colored_polygon(body, glass)
-	var closed := body.duplicate()
-	closed.append(body[0])
-	draw_polyline(closed, glass_edge, 2.0, true)
-	# Жидкость: обрезка по уровню от дна
-	if level > 0.005:
-		var y_level := bottom_y - (bottom_y - top_y - 38.0) * level * 0.85
-		var fill := PackedVector2Array()
-		for i: int in body.size():
-			if body[i].y >= y_level:
-				fill.append(body[i])
-		# боковые точки уровня жидкости
-		var left_x := _side_x_at(y_level, cx, false)
-		var right_x := _side_x_at(y_level, cx, true)
-		fill.append(Vector2(right_x, y_level))
-		fill.append(Vector2(left_x, y_level))
-		draw_colored_polygon(fill, liquid)
-		draw_line(Vector2(left_x, y_level), Vector2(right_x, y_level), Color(1, 1, 1, 0.35), 1.5)
-	# Мушка-максимум
-	draw_line(Vector2(cx - 70, bottom_y - 22), Vector2(cx + 70, bottom_y - 22), Color(1, 1, 1, 0.25), 1.0)
+	var origin := ((size - Vector2(168, 232)) * 0.5).floor() - Vector2(0, 6)
+	draw_vessel(self, origin, 4.0, level, liquid)
 
 
-## X-граница колбы на высоте y (конусная часть).
-func _side_x_at(y: float, cx: float, right: bool) -> float:
-	var neck_y := 58.0
-	var body_top_y := size.y - 62.0
-	var half := 22.0 if y < neck_y else 62.0
-	if y >= neck_y and y <= body_top_y:
-		var t := (y - neck_y) / maxf(1.0, body_top_y - neck_y)
-		half = 22.0 + (62.0 - 22.0) * t
-	return cx + (half if right else -half)
+## Shared pixel silhouette for the bench and the mixing overlay.
+static func draw_vessel(canvas: CanvasItem, origin: Vector2, px: float, fill: float, tint: Color) -> void:
+	var ink := Color("#222834")
+	var glass := Color("#3b5364")
+	var rim := Color("#a8c9c8")
+	var glint := Color("#e2ead8")
+	var surface := 55 - ceili(fill * 30.0)
+	var has_liquid := fill > 0.0
+
+	_pixel_rect(canvas, origin, px, Rect2i(4, 56, 34, 2), Color("#27303a90"))
+	for row in range(4, 56):
+		var span := 4
+		if row >= 22:
+			span = mini(19, 4 + (row - 22) / 2)
+		if row >= 52:
+			span = 19 - (row - 52)
+		var left := 21 - span
+		var width := span * 2
+		_pixel_rect(canvas, origin, px, Rect2i(left - 1, row, width + 2, 1), ink)
+		if row == 55:
+			continue
+		var filled := has_liquid and row >= surface
+		var base := tint.darkened(0.33) if filled else glass
+		if filled and row == surface:
+			base = tint.lightened(0.45)
+		elif row >= 51:
+			base = base.darkened(0.22)
+		_pixel_rect(canvas, origin, px, Rect2i(left, row, width, 1), base)
+		_pixel_rect(canvas, origin, px, Rect2i(left, row, 1, 1), rim)
+		_pixel_rect(canvas, origin, px, Rect2i(left + width - 1, row, 1, 1), base.darkened(0.34))
+		if row >= 24:
+			_pixel_rect(canvas, origin, px, Rect2i(left + width - 4, row, 2, 1), base.darkened(0.18))
+		if row >= 30 and row <= 40:
+			_pixel_rect(canvas, origin, px, Rect2i(left + 2, row, 1, 1), glint)
+		if row in [38, 42, 46, 50]:
+			_pixel_rect(canvas, origin, px, Rect2i(26 + (row - 38) / 4, row, 4, 1), rim)
+
+	_pixel_rect(canvas, origin, px, Rect2i(14, 0, 14, 6), ink)
+	_pixel_rect(canvas, origin, px, Rect2i(15, 1, 12, 4), rim)
+	_pixel_rect(canvas, origin, px, Rect2i(17, 2, 8, 2), Color("#3d5365"))
+	_pixel_rect(canvas, origin, px, Rect2i(18, 7, 1, 12), glint)
+	if has_liquid:
+		for bubble: Vector2i in [Vector2i(19, 42), Vector2i(24, 47), Vector2i(15, 50)]:
+			if bubble.y > surface:
+				_pixel_rect(canvas, origin, px, Rect2i(bubble, Vector2i(1, 1)), tint.lightened(0.54))
+
+
+static func _pixel_rect(canvas: CanvasItem, origin: Vector2, px: float, rect: Rect2i, color: Color) -> void:
+	canvas.draw_rect(Rect2(origin + Vector2(rect.position) * px, Vector2(rect.size) * px), color)

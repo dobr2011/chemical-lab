@@ -6,10 +6,22 @@ const SECTION := "audio"
 
 var master_volume := 1.0  # 0..1
 var muted := false
+var _mode_before_fullscreen := Window.MODE_WINDOWED
 
 
 func _ready() -> void:
 	load_settings()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode == KEY_F11 and event.pressed and not event.echo:
+		var window := get_tree().root
+		if window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN:
+			window.mode = _mode_before_fullscreen
+		else:
+			_mode_before_fullscreen = window.mode
+			window.mode = Window.MODE_FULLSCREEN
+		get_viewport().set_input_as_handled()
 
 
 func load_settings() -> void:

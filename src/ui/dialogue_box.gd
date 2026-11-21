@@ -28,13 +28,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = UITheme.DIALOG_SIZE
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", UITheme.make_box_style(Color(0, 0, 0, 0.92), UITheme.TEXT_WARM))
+	_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_panel.add_theme_stylebox_override("panel", UITheme.make_pixel_panel(12.0))
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.add_theme_font_size_override("font_size", UITheme.FONT_SIZE)
+	_label.add_theme_font_size_override("font_size", 20)
 	_label.add_theme_color_override("font_color", UITheme.TEXT_WARM)
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
