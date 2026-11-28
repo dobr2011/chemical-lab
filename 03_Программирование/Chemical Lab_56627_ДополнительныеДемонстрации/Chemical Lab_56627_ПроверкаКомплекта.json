@@ -1,0 +1,51 @@
+{
+  "project": "Chemical Lab",
+  "talent_id": "56627",
+  "nto_id": "56487",
+  "pdf_pages": 21,
+  "core_checks": 258,
+  "ui_checks": 92,
+  "failed_checks": 0,
+  "main_video": {
+    "seconds": 53.333333333333336,
+    "width": 1280,
+    "height": 800,
+    "fps": 24
+  },
+  "extension_video": {
+    "seconds": 37.583333333333336,
+    "width": 1280,
+    "height": 800,
+    "fps": 24
+  },
+  "boundary_state_unchanged": true,
+  "gameplay_source_unchanged": true,
+  "sha256": {
+    "Chemical Lab_56627_Архитектура.pdf": "1bb940abb25c0e37d6a058a89c993e59d362f3d8aa4c43715af135aacd6e45b5",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ГраничныйНабор.json": "922d89f212ef4dc81b488e1fa9cb2ea40aa53d7eaa6ad8190a0113a467d2b2ef",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ДанныеДо/Chemical Lab_56627_orders_day1.json": "1063547cb2698b94f93291a18713448af99512c0e6afa776f413c3854b8728f5",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ДанныеДо/Chemical Lab_56627_products.json": "d10bc442057b8b8486305c26d715b2d343a36cae3af404b6baad9ad367ea8a07",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ДанныеДо/Chemical Lab_56627_recipes.json": "942e9b9b7bd0a9a32e5e8abc73cfe8e5da4498de64d7d6585889d4653b141752",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ДанныеПосле/Chemical Lab_56627_orders_day1.json": "d80a5459928f811d9db24f42db2c1abbbac9824ac1ddeee009efe9b9930c3989",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ДанныеПосле/Chemical Lab_56627_products.json": "6fb1c689c09d6e1857f6bf001ffca125cd919a8f60acd7b00f2c61579c5db6bb",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ДанныеПосле/Chemical Lab_56627_recipes.json": "2d6853e8d4ab7327c52cd068d630ea6036f8eb5d8ccfff60cf0c502327c1a547",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_Изменения.diff": "eaea58b4428e92bea71b999957d1bf2f1e720ae5d4f2b03386c06afd6e5751c6",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_Инструкция.txt": "8bb7c2ff56efd8b59948a4c8cdf3649baf57690ca574e7bffe7248d3c85fcfa1",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_НеизменностьКода.json": "7dcedf00f3c0d587eaf96261ec42bc8d2b11d6b2117d03709870a88ceb2b040e",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_НовыйПродуктВТерминале.png": "d9bbe5c52906fa57c8f765afd120518cf911a091b593307df4cbe456e926da4d",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ОсновнаяЗапись.log": "1927edf3227718a8a8452969ae3509f151126e517e0bb6a08929f26f1f83e530",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ОтказПустойСмеси.png": "3aec1ebc8ead5f95bbd5f26d5d5fbcba531726b1dff601f16ef9ea6507bc9364",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ПроверкаГраниц.mp4": "d93a423f8f53aca6793d0f809e14d2679ea70b286affa1b3980960bf79ae1c5c",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_Расширение.log": "0d2c5db69bb551a6d9369942091255e067ceb7eb3ad53fae449b075c65445fa5",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_РасширениеЧерезДанные.mp4": "3e539570f3c2859b4292790469c96b69c9f0b504f0c65fb3deee4fd39629c36d",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_РезультатНовогоПродукта.png": "acfe713df93ccd08350feba621994e2b7d347a9114ee188af1b0bf80079be224",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_РезультатОсновногоЦикла.png": "ba220b8fdb13f9f00f8416459bcfdb651fa182da569f461f9b1c49cf745a1a67",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_Смесь.png": "a49d324ea06402ab4d4b07d1d970571124459e3cbdd55f679b6820d50322b742",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ТаймкодыОсновногоРолика.txt": "4e61e9ccd502b2113c218d5bef16549c91e04cfadb7f4bfc8423faeb0d1f4dbf",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ТаймкодыРасширения.txt": "e2b82eb088e9e9733011f71ccd02a38f7153303c906b60f3ad29dd212c44f015",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ТестыUI.log": "94e397809f3fb30879e07a4bb0192dc8f561ee8890f0d3aa76e766a019253f8a",
+    "Chemical Lab_56627_ДополнительныеДемонстрации/Chemical Lab_56627_ТестыЯдра.log": "c7aab51515796a3b273ed17face02ec099f50d8cd8992578687eadf9149d2581",
+    "Chemical Lab_56627_ОсновнойИгровойЦикл.mp4": "574d9771253d0ac928aacbc2e593ff2f731116aebb45d2553be1223da1f89d3c",
+    "Chemical Lab_56627_Репозиторий.txt": "3c4110e18eb8f5320448b97e7c43bb1465976e03a050fe5ad45a4d30c97b2467"
+  }
+}

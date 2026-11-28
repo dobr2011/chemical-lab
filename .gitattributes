@@ -1,2 +1,8 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# Preserve submission evidence byte-for-byte, including integrity hashes.
+03_Программирование/** -text
+*.pdf binary
+*.mp4 binary
+*.png binary

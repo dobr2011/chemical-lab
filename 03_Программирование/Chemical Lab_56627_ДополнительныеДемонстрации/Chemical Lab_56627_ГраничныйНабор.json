@@ -1,0 +1,78 @@
+{
+  "input": {
+    "method": "start_run",
+    "product_id": "p_luminal3",
+    "flask": {}
+  },
+  "output": {
+    "ok": false,
+    "error": "flask_empty"
+  },
+  "before": {
+    "batch": {},
+    "flask": {},
+    "minute": 480.0,
+    "money": 0.0,
+    "orders": [
+      {
+        "client": "ООО «АгроТара»",
+        "forbid_reagent": "",
+        "id": "d1_o1",
+        "min_quality": 60,
+        "product_id": "p_luminal3",
+        "qty": 1,
+        "quality": 0,
+        "reward": 120.0,
+        "status": "taken"
+      }
+    ],
+    "pending_run": {},
+    "reputation": 50,
+    "stocks": {
+      "r_acidol": 80.0,
+      "r_ferrogel": 70.0,
+      "r_gydrolit": 120.0,
+      "r_kriolit": 60.0,
+      "r_ksantin": 80.0,
+      "r_lumenit": 60.0,
+      "r_neitrozin": 80.0,
+      "r_oksitin": 60.0,
+      "r_osnova0": 150.0,
+      "r_termol": 70.0
+    }
+  },
+  "after": {
+    "batch": {},
+    "flask": {},
+    "minute": 480.0,
+    "money": 0.0,
+    "orders": [
+      {
+        "client": "ООО «АгроТара»",
+        "forbid_reagent": "",
+        "id": "d1_o1",
+        "min_quality": 60,
+        "product_id": "p_luminal3",
+        "qty": 1,
+        "quality": 0,
+        "reward": 120.0,
+        "status": "taken"
+      }
+    ],
+    "pending_run": {},
+    "reputation": 50,
+    "stocks": {
+      "r_acidol": 80.0,
+      "r_ferrogel": 70.0,
+      "r_gydrolit": 120.0,
+      "r_kriolit": 60.0,
+      "r_ksantin": 80.0,
+      "r_lumenit": 60.0,
+      "r_neitrozin": 80.0,
+      "r_oksitin": 60.0,
+      "r_osnova0": 150.0,
+      "r_termol": 70.0
+    }
+  },
+  "equal": true
+}

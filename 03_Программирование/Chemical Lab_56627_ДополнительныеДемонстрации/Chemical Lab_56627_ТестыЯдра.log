@@ -1,0 +1,203 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[OK] test_data — проверок 36, ошибок 0
+[OK] test_mixture — проверок 59, ошибок 0
+[OK] test_evaluator — проверок 26, ошибок 0
+[OK] test_day — проверок 117, ошибок 0
+WARNING: Файл пропущен (нет/битый): user://test_bad/rules.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:40)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_bad/workers.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:40)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_bad/equipment.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:40)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_bad/phrases.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:40)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_bad/book.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:40)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_bad/events.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:40)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_bad/tutorial.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:40)
+       [4] _run_next (res://tests/run_tests.gd:44)
+ERROR: Parse JSON failed. Error at line 0: Expected key
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] _read_json (res://src/autoload/db.gd:93)
+       [1] _load_orders_file (res://src/autoload/db.gd:159)
+       [2] load_dir (res://src/autoload/db.gd:55)
+       [3] make_db (res://tests/test_base.gd:24)
+       [4] run (res://tests/test_robustness.gd:40)
+       [5] _run_next (res://tests/run_tests.gd:44)
+ERROR: Не удалось прочитать/распарсить: user://no_such_dir_zzz/reagents.json
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:104)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+ERROR: Не удалось прочитать/распарсить: user://no_such_dir_zzz/products.json
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:104)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+ERROR: Не удалось прочитать/распарсить: user://no_such_dir_zzz/recipes.json
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:104)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://no_such_dir_zzz/rules.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://no_such_dir_zzz/workers.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://no_such_dir_zzz/equipment.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://no_such_dir_zzz/phrases.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://no_such_dir_zzz/book.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://no_such_dir_zzz/events.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://no_such_dir_zzz/tutorial.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] make_db (res://tests/test_base.gd:24)
+       [3] run (res://tests/test_robustness.gd:56)
+       [4] _run_next (res://tests/run_tests.gd:44)
+[OK] test_robustness — проверок 10, ошибок 0
+WARNING: Файл пропущен (нет/битый): user://test_mod/rules.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] run (res://tests/test_extension.gd:32)
+       [3] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_mod/workers.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] run (res://tests/test_extension.gd:32)
+       [3] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_mod/equipment.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] run (res://tests/test_extension.gd:32)
+       [3] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_mod/phrases.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] run (res://tests/test_extension.gd:32)
+       [3] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_mod/book.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] run (res://tests/test_extension.gd:32)
+       [3] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_mod/events.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] run (res://tests/test_extension.gd:32)
+       [3] _run_next (res://tests/run_tests.gd:44)
+WARNING: Файл пропущен (нет/битый): user://test_mod/tutorial.json
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _load_file (res://src/autoload/db.gd:106)
+       [1] load_dir (res://src/autoload/db.gd:50)
+       [2] run (res://tests/test_extension.gd:32)
+       [3] _run_next (res://tests/run_tests.gd:44)
+[OK] test_extension — проверок 10, ошибок 0
+=== Итого: 258 проверок, 0 ошибок ===

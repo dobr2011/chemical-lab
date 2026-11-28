@@ -13,7 +13,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / 'dist' / 'block03-work'
 OUT = ROOT / '03_Программирование'
-PREFIX = 'Chemical Lab_'
+PREFIX = 'Chemical Lab_56627_'
 EXTRA = OUT / (PREFIX + 'ДополнительныеДемонстрации')
 GODOT = Path(os.environ.get('BLOCK03_GODOT', str(Path.home() / 'AppData/Local/Programs/Godot/4.7.2/Godot_v4.7.2-stable_win64_console.exe')))
 
@@ -47,10 +47,10 @@ def prepare():
     diffs = []
     for name in files:
         # Original bytes are preserved, so the diff shows only additions.
-        src = EXTRA / (PREFIX + 'ДанныеДо') / name
+        src = EXTRA / (PREFIX + 'ДанныеДо') / (PREFIX + name)
         src.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / 'data' / name, src)
-        dst = EXTRA / (PREFIX + 'ДанныеПосле') / name
+        dst = EXTRA / (PREFIX + 'ДанныеПосле') / (PREFIX + name)
         dump(dst, changed[name])
         diffs.extend(difflib.unified_diff(src.read_text('utf-8').splitlines(True),
                                         dst.read_text('utf-8').splitlines(True),
@@ -67,7 +67,7 @@ def prepare():
         (stage / 'override.cfg').write_text('[application]\nconfig/name="' + tag + '"\n', encoding='utf-8')
         if variant == 'extension':
             for name in files:
-                shutil.copy2(EXTRA / (PREFIX + 'ДанныеПосле') / name, stage / 'data' / name)
+                shutil.copy2(EXTRA / (PREFIX + 'ДанныеПосле') / (PREFIX + name), stage / 'data' / name)
         stages[variant] = str(stage)
     source = hashes(ROOT)
     proof = {'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),

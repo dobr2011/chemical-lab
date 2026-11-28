@@ -6,6 +6,7 @@
 build/
 /dist/
 .tmp*
+__pycache__/
 
 # OS junk
 .DS_Store

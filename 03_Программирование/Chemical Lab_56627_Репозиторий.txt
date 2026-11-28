@@ -1,0 +1,14 @@
+﻿https://github.com/dobr2011/chemical-lab
+
+Проект: Chemical Lab
+ТалантID: 56627
+НТО: 56487
+Актуальная ветка: main
+https://github.com/dobr2011/chemical-lab/tree/main
+
+Игровые исходники, использованные для записи:
+724a17cce2304620d744f091a18caf5f0e02b815
+https://github.com/dobr2011/chemical-lab/tree/724a17cce2304620d744f091a18caf5f0e02b815
+
+Презентация, ролики и дополнительные доказательства лежат в 03_Программирование.
+Доступ организаторов Numillyash и Professor0Ice необходимо подтвердить.

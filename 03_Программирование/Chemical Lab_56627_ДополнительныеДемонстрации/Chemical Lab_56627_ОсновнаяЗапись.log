@@ -1,0 +1,442 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5060
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 24 FPS...
+FRAME intro 0
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@11 at (640.0, 390.5) hovered @Button@11:<Button#55968794180>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Новая смена в настоящем UI
+PASS 01-room
+FRAME L1 77
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK Zone_terminal at (1031.5, 355.5) hovered Zone_terminal:<Control#63954749001>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS 02-orders
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@263 at (985.0, 263.0) hovered @Button@263:<Button#80413198632>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS 03-accepted
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@145 at (1050.5, 139.5) hovered @Button@145:<Button#70531418047>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+FRAME E0 209
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK Zone_microreactor at (600.5, 383.5) hovered Zone_microreactor:<Control#64021857868>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Пустая смесь: подсказка вместо запуска прибора
+PASS Ядро тоже отклоняет пустую смесь
+PASS Отказ НЕ меняет время, запасы, заказ, смесь и партии
+BOUNDARY_BEFORE {"batch":{},"flask":{},"minute":480.0,"money":0.0,"orders":[{"client":"ООО «АгроТара»","forbid_reagent":"","id":"d1_o1","min_quality":60,"product_id":"p_luminal3","qty":1,"quality":0,"reward":120.0,"status":"taken"}],"pending_run":{},"reputation":50,"stocks":{"r_acidol":80.0,"r_ferrogel":70.0,"r_gydrolit":120.0,"r_kriolit":60.0,"r_ksantin":80.0,"r_lumenit":60.0,"r_neitrozin":80.0,"r_oksitin":60.0,"r_osnova0":150.0,"r_termol":70.0}}
+BOUNDARY_AFTER {"batch":{},"flask":{},"minute":480.0,"money":0.0,"orders":[{"client":"ООО «АгроТара»","forbid_reagent":"","id":"d1_o1","min_quality":60,"product_id":"p_luminal3","qty":1,"quality":0,"reward":120.0,"status":"taken"}],"pending_run":{},"reputation":50,"stocks":{"r_acidol":80.0,"r_ferrogel":70.0,"r_gydrolit":120.0,"r_kriolit":60.0,"r_ksantin":80.0,"r_lumenit":60.0,"r_neitrozin":80.0,"r_oksitin":60.0,"r_osnova0":150.0,"r_termol":70.0}}
+PASS 04-empty-rejected
+FRAME book 371
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK Zone_book at (215.0, 560.0) hovered Zone_book:<Control#63753422391>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS 05-book
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@37 at (977.5, 123.5) hovered @Button@37:<Button#65783465656>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+FRAME L2 475
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK Zone_table at (639.5, 563.5) hovered Zone_table:<Control#63686313519>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@283 at (291.5, 119.5) hovered @Button@283:<Button#115813124438>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@272 at (188.0, 213.0) hovered @Button@272:<Button#114605164827>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@205 at (562.0, 491.0) hovered @Button@205:<Button#73551317098>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Налив r_gydrolit
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@273 at (374.5, 196.5) hovered @Button@273:<Button#114722605344>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@205 at (562.0, 491.0) hovered @Button@205:<Button#73551317098>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Налив r_lumenit
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@275 at (374.5, 272.5) hovered @Button@275:<Button#114957486376>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@205 at (562.0, 491.0) hovered @Button@205:<Button#73551317098>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Налив r_neitrozin
+PASS 06-mixing
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@183 at (923.0, 676.0) hovered @Button@183:<Button#72444020776>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Смесь пригодна для обработки
+MIX {"contents":{"r_gydrolit":40.2815028141748,"r_lumenit":15.4366515612328,"r_neitrozin":9.73630364615423},"minute":515.0,"ml":65.4544580215618,"q1":0.945051055401564}
+FRAME L3 727
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK Zone_microreactor at (600.5, 383.5) hovered Zone_microreactor:<Control#64021857868>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@301 at (640.0, 487.0) hovered @Button@301:<Button#143713634590>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Режим прибора выбран
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @HSlider@221 at (538.5, 440.0) hovered @HSlider@221:<HSlider#74490841241>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@228 at (748.5, 523.5) hovered @Button@228:<Button#74826385581>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS 07-power
+PASS 07-heating-middle
+PASS Партия готова
+PASS 07-heating-finished
+BATCH {"product_id":"p_luminal3","q1":0.945051055401564,"q2":0.958333333333333,"quality":95}
+FRAME L4 1040
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@302 at (640.0, 485.0) hovered @Button@302:<Button#168258701665>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Отправка продукта и зачёт заказа
+PASS 09-receipt
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@304 at (640.0, 485.0) hovered @Button@304:<Button#173207980402>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Окно прибора закрыто
+PASS Награда начислена после отправки
+RESULT {"minute":580.0,"money":150.0,"orders":[{"client":"ООО «АгроТара»","forbid_reagent":"","id":"d1_o1","min_quality":60,"product_id":"p_luminal3","qty":1,"quality":95,"reward":120.0,"status":"done"}],"reputation":55}
+FRAME L5 1132
+PASS Доступен элемент
+PASS Элемент в области окна
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:17)
+       [1] pause (res://tests/playthrough.gd:109)
+CLICK @Button@29 at (1192.0, 24.5) hovered @Button@29:<Button#65028490900>
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+       [1] pause (res://tests/playthrough.gd:109)
+WARNING: The Viewport was previously notified that the mouse is in its area. There is no need to notify it at this time.
+   at: notify_mouse_entered (scene/main/viewport.cpp:3653)
+   GDScript backtrace (most recent call first):
+       [0] click (res://tools/block03_capture.gd:27)
+PASS Итог смены отображён
+PASS 10-summary
+FRAME end 1280
+BLOCK03 OK core
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\Артём\Desktop\chemical-lab\dist\block03-work\core\capture.avi
+1313 frames at 24 FPS (movie length: 00:00:54:17), recorded in 00:00:14 (385% of real-time speed).
+CPU render time: 0.54 seconds (average: 0.41 ms/frame)
+GPU render time: 0.18 seconds (average: 0.13 ms/frame)
+Encoding time: 9.18 seconds (average: 6.99 ms/frame)
+--------------------------------------------------------------------------------
