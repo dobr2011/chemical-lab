@@ -60,7 +60,7 @@ func _draw() -> void:
 ## Shared pixel silhouette for the bench and the mixing overlay.
 static func draw_vessel(canvas: CanvasItem, origin: Vector2, px: float, fill: float, tint: Color) -> void:
 	var ink := Color("#222834")
-	var glass := Color("#3b5364")
+	var glass := Color(0.65, 0.8, 0.85, 0.08)
 	var rim := Color("#a8c9c8")
 	var glint := Color("#e2ead8")
 	var surface := 55 - ceili(fill * 30.0)
@@ -75,14 +75,17 @@ static func draw_vessel(canvas: CanvasItem, origin: Vector2, px: float, fill: fl
 			span = 19 - (row - 52)
 		var left := 21 - span
 		var width := span * 2
-		_pixel_rect(canvas, origin, px, Rect2i(left - 1, row, width + 2, 1), ink)
+		# Стекло — тонкий контур, а не сплошная тёмная подложка.
+		_pixel_rect(canvas, origin, px, Rect2i(left - 1, row, 1, 1), ink)
+		_pixel_rect(canvas, origin, px, Rect2i(left + width, row, 1, 1), ink)
 		if row == 55:
+			_pixel_rect(canvas, origin, px, Rect2i(left, row, width, 1), rim)
 			continue
 		var filled := has_liquid and row >= surface
 		var base := tint.darkened(0.33) if filled else glass
 		if filled and row == surface:
 			base = tint.lightened(0.45)
-		elif row >= 51:
+		elif filled and row >= 51:
 			base = base.darkened(0.22)
 		_pixel_rect(canvas, origin, px, Rect2i(left, row, width, 1), base)
 		_pixel_rect(canvas, origin, px, Rect2i(left, row, 1, 1), rim)

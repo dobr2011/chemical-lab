@@ -41,6 +41,14 @@ func _run() -> void:
 	check(room.zones.size() == 9, "9 зон комнаты, включая доску составов (%d)" % room.zones.size())
 	check(room.hud != null and room.dialogue != null, "HUD и диалог построены")
 	check(room.tutorial.active and room.tutorial.card.visible, "обучение первого дня показано")
+	# Без заказа подпись «Свободная смесь» не должна растягивать окно по буквам.
+	room._open_table()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(room.mixing.panel.size.y <= 720, "смешивание без заказа помещается по высоте")
+	check(room.mixing.target_row.size.y < 70, "свободная смесь отображается одной строкой")
+	check(room.mixing.flask_view.level == 0, "пустая колба не содержит жидкости")
+	room.mixing.close_panel()
 
 	# Диалог: клики сквозь окно, продвижение любым кликом
 	check(room.dialogue.mouse_filter == Control.MOUSE_FILTER_IGNORE, "диалог не блокирует клики")

@@ -396,7 +396,9 @@ func _rebuild_targets() -> void:
 	target_row.add_child(lbl)
 	var open := runner.taken_open()
 	if open.is_empty():
-		add_label(target_row, "Свободная смесь", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
+		var free_mix := add_label(target_row, "Свободная смесь", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
+		free_mix.custom_minimum_size = Vector2(240, 30)
+		free_mix.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var targets: Array = []
 	for order: Dictionary in open:
 		targets.append(order["product_id"])
