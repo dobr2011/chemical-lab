@@ -18,6 +18,7 @@ var upgrade: UpgradeOverlay
 var final_card: FinalOverlay
 var tutorial: TutorialDriver
 var zones: Dictionary = {}  # zone_id -> ZoneButton
+var flask_amount: Label
 
 var pending_summary: Dictionary = {}
 var summary_shown := false
@@ -50,6 +51,14 @@ func _ready() -> void:
 	add_child(ui)
 	_build_zones()
 	_build_overlays()
+	flask_amount = Label.new()
+	flask_amount.position = Vector2(438, 540)
+	flask_amount.add_theme_font_size_override("font_size", 18)
+	flask_amount.add_theme_constant_override("outline_size", 5)
+	flask_amount.add_theme_color_override("font_outline_color", UITheme.ROOM_BG)
+	flask_amount.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(flask_amount)
+	ui.move_child(flask_amount, 0)
 	if GameState.campaign_finished():
 		final_card.show_card()
 	elif GameState.pending_upgrade:
@@ -172,8 +181,7 @@ func _on_batch_sent(_order_id: String, _free_run: bool) -> void:
 
 # --- Зоны ---
 func _build_zones() -> void:
-	_add_zone("table", "РАБОЧИЙ СТОЛ", PackedVector2Array([Vector2(232, 504), Vector2(1069, 504),
-		Vector2(1220, 593), Vector2(1220, 623), Vector2(59, 623), Vector2(59, 593)]))
+	_add_zone("table", "КОЛБА · СМЕШИВАНИЕ", _rect_points(Vector2(452, 374), Vector2(528, 501)))
 	_add_zone("book", "СПРАВОЧНИК", PackedVector2Array([Vector2(199, 538), Vector2(287, 538),
 		Vector2(256, 582), Vector2(143, 582)]))
 	_add_zone("door", "ДВЕРЬ", _rect_points(Vector2(1208, 195), Vector2(1280, 623)))
@@ -183,10 +191,6 @@ func _build_zones() -> void:
 	_add_zone("pneumo", "ПНЕВМОПОЧТА", _rect_points(Vector2(765, 439), Vector2(895, 529)))
 	_add_zone("board", "ДОСКА СОСТАВОВ", _rect_points(Vector2(550, 218), Vector2(818, 365)))
 	_add_zone("autoclave", "АВТОКЛАВ", _rect_points(Vector2(0, 239), Vector2(190, 447)))
-	_add_zone("table", "РЕАГЕНТЫ", _rect_points(Vector2(227, 208), Vector2(523, 312)), false)
-	_add_zone("table", "КОЛБЫ С РЕАГЕНТАМИ", _rect_points(Vector2(240, 362), Vector2(428, 430)), false)
-	_add_zone("table", "КОЛБА НА ПОДСТАВКЕ", _rect_points(Vector2(452, 374), Vector2(528, 501)), false)
-	_add_zone("table", "МЕРНАЯ КОЛБА", _rect_points(Vector2(686, 467), Vector2(734, 540)), false)
 	_add_zone("book", "МИКРОСКОП", _rect_points(Vector2(447, 321), Vector2(518, 374)), false)
 	_add_zone("board", "ТАБЛИЦА СОСТАВОВ", _rect_points(Vector2(838, 230), Vector2(923, 347)), false)
 
@@ -308,6 +312,7 @@ func _pneumo() -> void:
 # --- Жизненный цикл дня ---
 func _after_action() -> void:
 	hud.refresh(runner)
+	_refresh_flask()
 	if runner.is_day_over() and not summary_shown:
 		_show_summary()
 
@@ -354,8 +359,20 @@ func _refresh_all() -> void:
 	if runner == null:
 		return
 	hud.refresh(runner)
+	_refresh_flask()
 	var locked := runner.reactor_locked()
 	zones["microreactor"].set_disabled(locked, "МИКРОРЕАКТОР (НА ПРОФИЛАКТИКЕ)" if locked else "МИКРОРЕАКТОР")
+
+
+func _refresh_flask() -> void:
+	var amount := runner.flask.total_ml()
+	art.set_mixture(amount, runner.flask.color(DB.reagents))
+	flask_amount.text = "%.1f / 100 мл" % amount
+
+
+func _process(_delta: float) -> void:
+	if runner != null and flask_amount != null:
+		_refresh_flask()
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -312,7 +312,7 @@ func _mix_hint() -> void:
 			return
 	if not room.mixing.visible:
 		target = room.zones["table"]
-		message.text = "Откройте рабочий стол: приготовим смесь для заказа."
+		message.text = "Нажмите на колбу над горелкой: приготовим смесь для заказа."
 		detail.text = _failure
 		return
 	if _wrong_mixture() or (_missing_ingredient().is_empty() and not _mixture_ready()):

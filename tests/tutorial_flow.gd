@@ -69,6 +69,8 @@ func _run() -> void:
 	check(tut.active and tut.waiting == "begin", "Обучение предлагает начать")
 	check(tut.card.is_visible_in_tree(), "Карточка видна сразу")
 	await snap("01-welcome")
+	check(room.flask_amount.text.begins_with("0.0"), "В комнате виден нулевой объём")
+	check(room.zones["table"].size.x == 76, "Смешивание привязано к колбе, а не ко всему столу")
 	tut.notify("run_finished")
 	tut.notify("click")
 	check(tut.waiting == "begin", "Будущие события и случайные клики не пропускают шаги")
@@ -101,6 +103,8 @@ func _run() -> void:
 	room.mixing.jitter_override = 0.0
 	await click(tut.target)
 	check(tut.waiting == "mix_ready", "Один компонент не завершает смешивание")
+	check(room.flask_amount.text.begins_with("40.0"), "Объём в комнате обновляется после налива")
+	check(room.mixing.flask_view.pour_color == UITheme.reagent_color(DB.get_reagent("r_gydrolit")), "Струя имеет цвет реагента")
 	check(tut.target == room.mixing._bottle_by_id["r_lumenit"], "Показана следующая бутыль")
 	# Ошибочная смесь -> слив -> обучение не застревает.
 	room.runner.pour_ml("r_oksitin", 2)
@@ -130,6 +134,7 @@ func _run() -> void:
 	# Брак возвращает к приготовлению, а не завершает обучение.
 	room.reactor._fail_run()
 	await settle()
+	check(room.reactor.reaction.failed, "Брак запускает почернение")
 	check(tut.waiting == "mix_ready", "Брак возвращает к смешиванию")
 	check("Закройте" in tut.message.text and tut.target != null, "Из окна брака есть путь обратно")
 	await click(tut.target)
@@ -145,6 +150,8 @@ func _run() -> void:
 	check(tut.target == room.reactor.power_btn, "После настройки подсвечена кнопка питания")
 	await click(tut.target)
 	check(tut.waiting == "run_finished", "Только включение начинает выдержку")
+	check(room.reactor.reaction.reacting, "При нагреве пузырьки анимируются")
+	await snap("10-heating")
 	room.reactor.drift_override = 0
 	# Ускоряем физику, сохраняя настоящее вычисление качества.
 	room.reactor.set_process(false)
@@ -153,6 +160,7 @@ func _run() -> void:
 			room.reactor._tick(0.1)
 	await settle()
 	check(not room.runner.batch.is_empty() and tut.waiting == "batch_sent", "Успешный прогон переводит к отправке")
+	check(room.reactor.reaction.phase == "ГОТОВО", "Успешный результат запускает искры")
 	await snap("08-send")
 	await click(tut.target)
 	check(room.runner.closed_orders == 1 and room.runner.money > 0, "Полный цикл заканчивается оплатой")
