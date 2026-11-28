@@ -1,5 +1,5 @@
 ## BookOverlay — справочник Марка Семёновича: ГАЙД по приборам и карта спектра
-## (по фидбеку плейтеста рецепты вынесены на доску). Страницы — data/book.json.
+## Рецепты вынесены в таблицу составов. Страницы — data/book.json.
 class_name BookOverlay
 extends OverlayPanel
 
@@ -72,9 +72,7 @@ func _build_body(root: VBoxContainer) -> void:
 			lbl.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
 			lbl.add_theme_color_override("font_color", UITheme.TEXT_WARM)
 			col.add_child(lbl)
-		if first:
-			BoardOverlay.add_recipes(self, col)
-			first = false
+		first = false
 		scroll.add_child(col)
 		_text_pages.append(col)
 	# Страница карты спектра

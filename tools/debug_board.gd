@@ -1,4 +1,4 @@
-## Отладка доски: печатает тексты всех лейблов первого блока.
+## Отладка таблицы составов: печатает тексты всех лейблов первого блока.
 extends SceneTree
 
 
@@ -11,10 +11,10 @@ func _go() -> void:
 	root.add_child(room)
 	await process_frame
 	await process_frame
-	room._on_zone_clicked("board")
+	room._on_zone_clicked("compositions")
 	await process_frame
 	await process_frame
-	var content: VBoxContainer = room.board._content
+	var content: VBoxContainer = room.compositions._content
 	print("blocks=", content.get_child_count())
 	if content.get_child_count() > 0:
 		var block := content.get_child(0)

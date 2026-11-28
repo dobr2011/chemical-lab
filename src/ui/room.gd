@@ -10,6 +10,7 @@ var hud: HUD
 var dialogue: DialogueBox
 var book: BookOverlay
 var board: BoardOverlay
+var compositions: CompositionOverlay
 var terminal: TerminalOverlay
 var mixing: MixingOverlay
 var reactor: ReactorOverlay
@@ -24,14 +25,12 @@ var summary_shown := false
 
 const ZONE_TIPS := {
 	"book": "Справочник Марка Семёновича: как работают приборы (чтение −5 мин)",
-	"board": "Доска составов: рецепты всех продуктов (взгляд −3 мин)",
+	"board": "Доска для рисунков и рабочих заметок",
+	"compositions": "Таблица составов: рецепты всех продуктов (чтение −3 мин)",
 	"terminal": "Терминал заказов: принять или посмотреть заявки",
-	"door": "Дверь: записки и события дня",
-	"window": "Смотровое окно в двери",
 	"table": "Рабочий стол: смешивание реагентов в колбе",
 	"microreactor": "Микрореактор: прогон смеси (−60 мин)",
 	"autoclave": "Автоклав: прогон под давлением (−90 мин)",
-	"pneumo": "Пневмопочта: отправка готовой партии (−5 мин)",
 }
 const DEFAULT_HINT := ""
 
@@ -60,6 +59,9 @@ func _ready() -> void:
 
 ## Начать день: свежий Runner из GameState, приветствие, туториал.
 func start_day() -> void:
+	tutorial.stop()
+	for overlay: OverlayPanel in [book, board, compositions, terminal, mixing, reactor]:
+		overlay.close_panel()
 	summary.hide()
 	upgrade.hide()
 	dialogue.force_hide()
@@ -71,7 +73,6 @@ func start_day() -> void:
 	pending_summary = {}
 	_refresh_all()
 	EventBus.day_started.emit(runner.day)
-	tutorial.stop()
 	if not _maybe_tutorial():
 		_greet()
 
@@ -118,10 +119,11 @@ func _build_overlays() -> void:
 		hud._hint.visible = not dialogue.visible and not hud._hint_label.text.is_empty())
 	book = (load("res://scenes/book.tscn") as PackedScene).instantiate() as BookOverlay
 	ui.add_child(book)
-	book.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
 	board = (load("res://scenes/board.tscn") as PackedScene).instantiate() as BoardOverlay
 	ui.add_child(board)
-	board.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
+	compositions = (load("res://scenes/compositions.tscn") as PackedScene).instantiate() as CompositionOverlay
+	ui.add_child(compositions)
+	compositions.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
 	terminal = (load("res://scenes/terminal.tscn") as PackedScene).instantiate() as TerminalOverlay
 	ui.add_child(terminal)
 	mixing = (load("res://scenes/mixing.tscn") as PackedScene).instantiate() as MixingOverlay
@@ -160,41 +162,30 @@ func _build_overlays() -> void:
 	EventBus.batch_sent.connect(_on_batch_sent)
 
 
-## Свист и капсула, убегающая по трубе пневмопочты вверх.
+## Готовая партия отправляется из интерфейса прибора.
 func _on_batch_sent(_order_id: String, _free_run: bool) -> void:
 	tutorial.notify("batch_sent")
 	AudioBus.play("pneumo", -6.0)
-	var capsule := ColorRect.new()
-	capsule.size = Vector2(16, 12)
-	capsule.color = UITheme.ACCENT
-	capsule.position = Vector2(842, 482)
-	capsule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(capsule)
-	var tween := create_tween()
-	tween.tween_property(capsule, "position:y", 427.0, 0.7).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(capsule, "modulate:a", 0.0, 0.25).set_delay(0.45)
-	tween.tween_callback(capsule.queue_free)
 
 
 # --- Зоны ---
 func _build_zones() -> void:
-	_add_zone("table", "РАБОЧИЙ СТОЛ", PackedVector2Array([Vector2(232, 504), Vector2(1069, 504),
-		Vector2(1220, 593), Vector2(1220, 623), Vector2(59, 623), Vector2(59, 593)]))
+	_add_zone("table", "РАБОЧИЙ СТОЛ", PackedVector2Array([Vector2(232, 504),
+		Vector2(765, 504), Vector2(765, 540), Vector2(895, 540), Vector2(895, 504), Vector2(1069, 504),
+		Vector2(1200, 593), Vector2(1200, 623), Vector2(59, 623), Vector2(59, 593)]))
 	_add_zone("book", "СПРАВОЧНИК", PackedVector2Array([Vector2(199, 538), Vector2(287, 538),
 		Vector2(256, 582), Vector2(143, 582)]))
-	_add_zone("door", "ДВЕРЬ", _rect_points(Vector2(1208, 195), Vector2(1280, 623)))
-	_add_zone("window", "СМОТРОВОЕ ОКНО", _rect_points(Vector2(1249, 231), Vector2(1280, 345)))
 	_add_zone("terminal", "ТЕРМИНАЛ ЗАКАЗОВ", _rect_points(Vector2(932, 279), Vector2(1131, 432)))
 	_add_zone("microreactor", "МИКРОРЕАКТОР", _rect_points(Vector2(526, 333), Vector2(675, 434)))
-	_add_zone("pneumo", "ПНЕВМОПОЧТА", _rect_points(Vector2(765, 439), Vector2(895, 529)))
-	_add_zone("board", "ДОСКА СОСТАВОВ", _rect_points(Vector2(550, 218), Vector2(818, 365)))
+	_add_zone("board", "ДОСКА ДЛЯ ЗАМЕТОК", _rect_points(Vector2(550, 218), Vector2(818, 365)))
 	_add_zone("autoclave", "АВТОКЛАВ", _rect_points(Vector2(0, 239), Vector2(190, 447)))
 	_add_zone("table", "РЕАГЕНТЫ", _rect_points(Vector2(227, 208), Vector2(523, 312)), false)
 	_add_zone("table", "КОЛБЫ С РЕАГЕНТАМИ", _rect_points(Vector2(240, 362), Vector2(428, 430)), false)
-	_add_zone("table", "КОЛБА НА ПОДСТАВКЕ", _rect_points(Vector2(452, 374), Vector2(528, 501)), false)
+	_add_zone("table", "КОЛБА НА ПОДСТАВКЕ", PackedVector2Array([
+		Vector2(483, 374), Vector2(507, 374), Vector2(507, 425), Vector2(528, 452),
+		Vector2(528, 501), Vector2(452, 501), Vector2(462, 463), Vector2(462, 437), Vector2(483, 425)]), false)
 	_add_zone("table", "МЕРНАЯ КОЛБА", _rect_points(Vector2(686, 467), Vector2(734, 540)), false)
-	_add_zone("book", "МИКРОСКОП", _rect_points(Vector2(447, 321), Vector2(518, 374)), false)
-	_add_zone("board", "ТАБЛИЦА СОСТАВОВ", _rect_points(Vector2(838, 230), Vector2(923, 347)), false)
+	_add_zone("compositions", "ТАБЛИЦА СОСТАВОВ", _rect_points(Vector2(838, 230), Vector2(923, 347)))
 
 
 func _rect_points(a: Vector2, b: Vector2) -> PackedVector2Array:
@@ -220,29 +211,27 @@ func _on_zone_hover(id: String, hovered: bool) -> void:
 
 
 func _on_zone_clicked(id: String) -> void:
+	if not zones.has(id):
+		return
 	AudioBus.play("click")
 	tutorial.notify("click")
-	tutorial.notify("recipe" if id in ["book", "board"] else id)
+	tutorial.notify("recipe" if id == "compositions" else id)
 	match id:
 		"book":
 			_open_book()
 		"board":
 			_open_board()
+		"compositions":
+			_open_compositions()
 		"terminal":
 			dialogue.force_hide()
 			terminal.open()
-		"door":
-			_door_notes()
-		"window":
-			dialogue.show_line("За смотровым окном тихий коридор. Никого.")
 		"table":
 			_open_table()
 		"microreactor":
 			_open_device("microreactor")
 		"autoclave":
 			_open_device("autoclave")
-		"pneumo":
-			_pneumo()
 
 
 # --- Действия зон ---
@@ -261,24 +250,22 @@ func _open_book() -> void:
 
 func _open_board() -> void:
 	if runner.is_day_over():
-		dialogue.show_line("Смена окончена. Доска остаётся на завтра.")
+		return
+	dialogue.force_hide()
+	board.open()
+
+
+func _open_compositions() -> void:
+	if runner.is_day_over():
+		dialogue.show_line("Смена окончена. Таблица составов остаётся на завтра.")
 		return
 	runner.read_board()
 	EventBus.time_spent.emit(runner.minute)
 	if summary_shown:
 		return
 	dialogue.force_hide()
-	board.open()
+	compositions.open()
 	hud.refresh(runner)
-
-
-func _door_notes() -> void:
-	var lines: Array = []
-	for ev: Dictionary in DB.events_for(runner.day):
-		lines.append(String(ev.get("text", "")))
-	if lines.is_empty():
-		lines.append("На двери записка: «Работаем. С уважением, администрация».")
-	dialogue.show_lines(lines)
 
 
 func _open_table() -> void:
@@ -297,20 +284,12 @@ func _open_device(vessel: String) -> void:
 	if runner.is_day_over():
 		dialogue.show_line("Смена окончена. Приборы остывают.")
 		return
-	if vessel == "microreactor" and runner.flask.is_empty() and runner.pending_run.is_empty() and runner.batch.is_empty():
+	if runner.flask.is_empty() and runner.pending_run.is_empty() and runner.batch.is_empty():
 		dialogue.show_line("Прибор пуст: сначала подготовьте смесь на столе.")
 		return
 	dialogue.force_hide()
 	reactor.set_runner(runner)
 	reactor.open_for(vessel)
-
-
-func _pneumo() -> void:
-	if runner.batch.is_empty():
-		dialogue.show_line("Пневмопочта свистит вхолостую: готовой партии нет.")
-	else:
-		reactor.set_runner(runner)
-		reactor.open_for("microreactor")
 
 
 # --- Жизненный цикл дня ---
@@ -338,6 +317,7 @@ func _show_summary() -> void:
 	terminal.close_panel()
 	book.close_panel()
 	board.close_panel()
+	compositions.close_panel()
 	pending_summary = runner.end_day()
 	summary.show_summary(pending_summary)
 

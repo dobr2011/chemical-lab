@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory)][string]$Godot,
     [string]$FFmpeg,
     [switch]$Movie,
+    [switch]$InteractionChecks,
     [string]$Resolution = "1280x720",
     [string]$OutputDir
 )
@@ -24,6 +25,11 @@ try {
     & $Godot --headless --editor --path $stage --import
     if ($LASTEXITCODE) { throw "Import failed: $LASTEXITCODE" }
     [IO.File]::WriteAllText($override, $config)
+    if ($InteractionChecks) {
+        & $Godot --headless --path $stage res://scenes/interaction_regression.tscn
+        if ($LASTEXITCODE) { throw "Interaction checks failed: $LASTEXITCODE" }
+        return
+    }
     $run = @('--path', $stage, '--resolution', $Resolution, '--fixed-fps', '24', '--disable-vsync', '--quit-after', '9500')
     $avi = Join-Path $stage 'session.avi'
     if ($Movie) {

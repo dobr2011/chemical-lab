@@ -27,22 +27,26 @@ func _capture() -> void:
 		room._on_zone_clicked("book")
 		await get_tree().process_frame
 		await get_tree().process_frame
-	if what == "board":
+	if what in ["board", "compositions"]:
 		var room_b := scene as Room
-		room_b._on_zone_clicked("board")
+		room_b._on_zone_clicked(what)
 		await get_tree().process_frame
 		await get_tree().process_frame
-		var content: VBoxContainer = room_b.board._content
-		print("BLOCKS=", content.get_child_count())
-		if content.get_child_count() > 0:
-			for c: Node in (content.get_child(0) as PanelContainer).get_child(0).get_children():
-				var lbl := c as Label
-				if lbl != null:
-					print("  text='", lbl.text.left(50), "' visible=", lbl.visible, " size=", lbl.size)
-	if what == "mixing":
+	if what in ["mixing", "mixing_free", "mixing_overfill", "mixing_newday"]:
 		var room2 := scene as Room
-		room2.terminal._accept("d1_o1")
+		if what != "mixing_free":
+			room2.terminal._accept("d1_o1")
 		room2._on_zone_clicked("table")
+		if what == "mixing_overfill":
+			room2.mixing._open_pour_dialog("r_gydrolit")
+			room2.mixing._set_ml(45.0)
+			room2.mixing.jitter_override = 0.5
+			room2.mixing._confirm_pour()
+		if what == "mixing_newday":
+			room2.mixing._open_pour_dialog("r_lumenit")
+			room2._end_shift_early()
+			room2._on_summary_continue()
+			room2._open_table()
 		await get_tree().process_frame
 		await get_tree().process_frame
 	if what == "pouredialog":
@@ -51,6 +55,7 @@ func _capture() -> void:
 		room3._on_zone_clicked("table")
 		await get_tree().process_frame
 		room3.mixing._open_pour_dialog("r_gydrolit")
+		(room3.mixing._pour_dialog.find_children("*", "Button", true, false)[0] as Button).grab_focus()
 		await get_tree().process_frame
 		await get_tree().process_frame
 		print("DIM visible=", room3.mixing._pour_dim.visible, " rect=", room3.mixing._pour_dim.get_global_rect())

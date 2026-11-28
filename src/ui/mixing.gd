@@ -35,44 +35,61 @@ func _init() -> void:
 
 func _build_body(root: VBoxContainer) -> void:
 	add_header(root, "РАБОЧИЙ СТОЛ — СМЕШИВАНИЕ")
+	var targets_scroll := ScrollContainer.new()
+	targets_scroll.custom_minimum_size.y = 54
+	targets_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(targets_scroll)
 	target_row = HBoxContainer.new()
 	target_row.add_theme_constant_override("separation", 8)
-	root.add_child(target_row)
+	targets_scroll.add_child(target_row)
 	var cols := HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cols.add_theme_constant_override("separation", 16)
 	root.add_child(cols)
 	# Левая колонка: бутыли
 	var left := VBoxContainer.new()
+	left.custom_minimum_size.x = 300
 	var left_title := add_label(left, "Реагенты · выберите бутыль", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
 	left_title.custom_minimum_size = Vector2(300, 24)
 	_bottles = GridContainer.new()
 	_bottles.columns = 2
 	_bottles.add_theme_constant_override("h_separation", 10)
 	_bottles.add_theme_constant_override("v_separation", 8)
-	left.add_child(_bottles)
+	var bottles_scroll := ScrollContainer.new()
+	bottles_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bottles_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	left.add_child(bottles_scroll)
+	bottles_scroll.add_child(_bottles)
 	cols.add_child(left)
 	# Центр: колба
 	var center := VBoxContainer.new()
+	center.custom_minimum_size.x = 240
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.alignment = BoxContainer.ALIGNMENT_CENTER
 	flask_view = FlaskView.new()
 	flask_view.custom_minimum_size = Vector2(220, 320)
 	center.add_child(flask_view)
 	counter = add_label(center, "", UITheme.FONT_SIZE, UITheme.ACCENT)
 	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status = add_label(center, "", UITheme.FONT_SIZE_SMALL, UITheme.DANGER)
-	status.custom_minimum_size = Vector2(240, 44)
+	# Длинный результат налива прокручивается в своей области, не раздувая окно.
+	var status_scroll := ScrollContainer.new()
+	status_scroll.custom_minimum_size = Vector2(240, 88)
+	status_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	center.add_child(status_scroll)
+	status = add_label(status_scroll, "", UITheme.FONT_SIZE_SMALL, UITheme.DANGER)
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(center)
 	# Правая колонка: спектр
 	var right := VBoxContainer.new()
+	right.custom_minimum_size.x = 380
+	right.add_theme_constant_override("separation", 6)
 	right.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var right_title := add_label(right, "Карта спектра", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
 	right_title.custom_minimum_size = Vector2(380, 24)
 	map = SpectrumMap.new()
 	right.add_child(map)
-	map.custom_minimum_size = Vector2(380, 244)
+	map.custom_minimum_size = Vector2(380, 204)
 	map.set_reagents(DB.reagents)
-	add_label(right, "Цвета реагентов", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
 	var palette := HBoxContainer.new()
 	palette.add_theme_constant_override("separation", 3)
 	for reagent: Dictionary in DB.reagents.values():
@@ -85,15 +102,21 @@ func _build_body(root: VBoxContainer) -> void:
 		palette.add_child(swatch)
 	right.add_child(palette)
 	q1_label = add_label(right, "", UITheme.FONT_SIZE, UITheme.TERMINAL_GREEN)
-	alt_label = add_label(right, "", UITheme.FONT_SIZE_SMALL, Color("#ff8ab0"))
-	alt_label.custom_minimum_size = Vector2(380, 56)
-	var btn_col := VBoxContainer.new()
-	btn_col.add_theme_constant_override("separation", 4)
-	UITheme.tint_action(add_button(btn_col, "[ СЛИТЬ ]", _drain), UITheme.DANGER)
-	autodoser_btn = add_button(btn_col, "[ АВТОДОЗАТОР ]", _use_autodoser, true)
-	UITheme.tint_action(add_button(btn_col, "[ ГОТОВО ]", close_panel), UITheme.TERMINAL_GREEN)
-	right.add_child(btn_col)
+	q1_label.custom_minimum_size.y = 64
+	var target_scroll := ScrollContainer.new()
+	target_scroll.custom_minimum_size = Vector2(380, 90)
+	target_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(target_scroll)
+	alt_label = add_label(target_scroll, "", UITheme.FONT_SIZE_SMALL, Color("#ff8ab0"))
+	alt_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(right)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_END
+	actions.add_theme_constant_override("separation", 10)
+	root.add_child(actions)
+	UITheme.tint_action(add_button(actions, "[ СЛИТЬ ]", _drain), UITheme.DANGER)
+	autodoser_btn = add_button(actions, "[ АВТОДОЗАТОР ]", _use_autodoser, true)
+	UITheme.tint_action(add_button(actions, "[ ГОТОВО ]", close_panel), UITheme.TERMINAL_GREEN)
 	_build_pour_dialog()
 
 
@@ -135,7 +158,7 @@ func _build_pour_dialog() -> void:
 		var b := Button.new()
 		b.text = cfg[0]
 		b.flat = false
-		b.focus_mode = Control.FOCUS_NONE
+		b.focus_mode = Control.FOCUS_ALL
 		b.add_theme_font_size_override("font_size", UITheme.FONT_SIZE)
 		b.add_theme_color_override("font_color", UITheme.TEXT_WARM)
 		b.add_theme_color_override("font_hover_color", UITheme.ACCENT)
@@ -150,7 +173,7 @@ func _build_pour_dialog() -> void:
 		var b2 := Button.new()
 		b2.text = str(v)
 		b2.flat = false
-		b2.focus_mode = Control.FOCUS_NONE
+		b2.focus_mode = Control.FOCUS_ALL
 		b2.add_theme_font_size_override("font_size", UITheme.FONT_SIZE_SMALL)
 		b2.add_theme_color_override("font_color", Color(0.7, 0.75, 0.8))
 		b2.add_theme_color_override("font_hover_color", UITheme.TERMINAL_GREEN)
@@ -173,7 +196,7 @@ func _build_pour_dialog() -> void:
 
 
 func _open_pour_dialog(reagent_id: String) -> void:
-	if runner == null:
+	if runner == null or runner.is_day_over():
 		return
 	_pending_reagent = reagent_id
 	_pending_ml = _default_ml(reagent_id)
@@ -187,6 +210,7 @@ func _close_pour_dialog() -> void:
 	_pour_dim.visible = false
 	_pour_dialog.visible = false
 	_pending_reagent = ""
+	_pending_ml = 0.0
 
 
 ## Умолчание: сколько не хватает по рецепту выбранного продукта (мин 1 мл).
@@ -251,8 +275,7 @@ func _confirm_pour() -> void:
 	var requested := _pending_ml + delta_ml
 	var actual := runner.pour_ml(_pending_reagent, requested)
 	AudioBus.play("pour", -4.0)
-	EventBus.reagent_poured.emit(_pending_reagent, actual)
-	EventBus.time_spent.emit(runner.minute)
+	var reagent_id := _pending_reagent
 	if absf(delta_ml) > 0.05:
 		status.text = "Налито %.1f мл (дрожь %+.1f)." % [actual, delta_ml]
 	else:
@@ -265,6 +288,9 @@ func _confirm_pour() -> void:
 	_close_pour_dialog()
 	_update_all()
 	_maybe_pulse()
+	# Сигналы могут синхронно закрыть стол и сменить день: отправляем после обновления.
+	EventBus.reagent_poured.emit(reagent_id, actual)
+	EventBus.time_spent.emit(runner.minute)
 
 
 func _cancel_pour() -> void:
@@ -334,13 +360,22 @@ func _error_text(code: String) -> String:
 # --- Отображение ---
 func set_runner(p_runner: DayRunner) -> void:
 	if runner != p_runner:
+		close_panel()
 		selected_product_id = ""
+		jitter_override = NAN
 		trail.clear()
 		status.text = ""
-		_close_pour_dialog()
+		map.target_ring_pulse = 0.0
 		for id: String in _bottle_by_id:
 			(_bottle_by_id[id] as BottleButton).setup(id, DB.get_reagent(id), float(p_runner.stocks[id]), p_runner.is_contaminated(id))
 	runner = p_runner
+	_update_all()
+	_place_panel()
+
+
+func close_panel() -> void:
+	_close_pour_dialog()
+	super.close_panel()
 
 
 func _selected_recipe() -> Dictionary:
@@ -394,7 +429,8 @@ func _rebuild_targets() -> void:
 	target_row.add_child(lbl)
 	var open := runner.taken_open()
 	if open.is_empty():
-		add_label(target_row, "Свободная смесь", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
+		var free_label := add_label(target_row, "Свободная смесь", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
+		free_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var targets: Array = []
 	for order: Dictionary in open:
 		targets.append(order["product_id"])
@@ -407,7 +443,7 @@ func _rebuild_targets() -> void:
 		var is_sel := pid == selected_product_id
 		btn.text = "%s (кач. ≥%d)%s" % [product.get("name", "?"), int(o["min_quality"]), " ◄" if is_sel else ""]
 		btn.flat = false
-		btn.focus_mode = Control.FOCUS_NONE
+		btn.focus_mode = Control.FOCUS_ALL
 		btn.add_theme_color_override("font_color", UITheme.ACCENT if is_sel else UITheme.TEXT_WARM)
 		btn.pressed.connect(func() -> void:
 			selected_product_id = pid
@@ -452,7 +488,7 @@ func _update_q1() -> void:
 		q1_label.text = "Колба пуста." if runner.flask.is_empty() else "Выберите заказ в терминале."
 		return
 	var q1 := runner.mix_quality(selected_product_id)
-	q1_label.text = "Чистота смеси: %d%%  (окно режима: %s)" % [int(round(q1 * 100.0)), "широкое" if q1 > 0.75 else ("обычное" if q1 > 0.4 else "узкое")]
+	q1_label.text = "Чистота смеси: %d%%\nОкно режима: %s" % [int(round(q1 * 100.0)), "широкое" if q1 > 0.75 else ("обычное" if q1 > 0.4 else "узкое")]
 
 
 func _update_target_info() -> void:
