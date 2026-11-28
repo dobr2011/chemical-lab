@@ -34,6 +34,9 @@ var _pressure: Label
 var _cycle_progress: ProgressBar
 var _cycle_time: Label
 var _device_loop := ""
+var reaction: ReactionView
+var reaction_color := Color.WHITE
+var reaction_fill := 0.0
 
 
 func _init() -> void:
@@ -59,6 +62,8 @@ func _build_body(root: VBoxContainer) -> void:
 	var readouts := HBoxContainer.new()
 	readouts.add_theme_constant_override("separation", 24)
 	root.add_child(readouts)
+	reaction = ReactionView.new()
+	readouts.add_child(reaction)
 	_chamber = VBoxContainer.new()
 	_chamber.custom_minimum_size.x = 226
 	_chamber.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -191,6 +196,9 @@ func _unit_for(vessel: String) -> String:
 
 func _show_launch() -> void:
 	active = false
+	reaction_color = runner.flask.color(DB.reagents)
+	reaction_fill = runner.flask.total_ml() / 100.0
+	reaction.show_phase("СМЕСЬ", reaction_color, reaction_fill)
 	info.add_theme_color_override("font_color", UITheme.MUTED)
 	_header_for(chosen_vessel)
 	gauge.set_axis(_axis_for(chosen_vessel), _unit_for(chosen_vessel))
@@ -244,6 +252,7 @@ func _start_stage() -> void:
 	outside_time = 0.0
 	powered = false
 	started = false
+	reaction.show_phase("СМЕСЬ", reaction_color, reaction_fill)
 	_sync_device_audio()
 	_clear_actions()
 	alarm_played = false
@@ -273,6 +282,7 @@ func _start_stage() -> void:
 func _toggle_power() -> void:
 	powered = not powered
 	started = true
+	reaction.show_phase("НАГРЕВ" if powered else "ПАУЗА", reaction_color, reaction_fill, powered)
 	power_btn.text = "ВЫКЛЮЧИТЬ" if powered else "ВКЛЮЧИТЬ"
 	AudioBus.play("click")
 	_sync_device_audio()
@@ -326,6 +336,7 @@ func _header_for(vessel: String) -> void:
 	_cycle_progress.visible = autoclave
 	_cycle_time.visible = autoclave
 	gauge.custom_minimum_size.x = 420 if autoclave else 640
+	reaction.visible = true
 	slider.custom_minimum_size.x = gauge.custom_minimum_size.x
 	minus_btn.tooltip_text = "Уменьшить установленное давление" if autoclave else "Уменьшить мощность"
 	plus_btn.tooltip_text = "Увеличить установленное давление" if autoclave else "Увеличить мощность"
@@ -395,6 +406,7 @@ func _finish_stage(q2_stage: float) -> void:
 
 func _fail_run() -> void:
 	active = false
+	reaction.show_phase("БРАК", reaction_color, reaction_fill, false, true)
 	_sync_device_audio()
 	runner.cancel_run()
 	_controls(false)
@@ -416,6 +428,12 @@ func _show_batch() -> void:
 	_controls(false)
 	var product := DB.get_product(String(runner.batch.get("product_id", "")))
 	var q := int(runner.batch.get("quality", 0))
+	var min_quality := int(product.get("min_quality", 60))
+	for order: Dictionary in runner.taken_open():
+		if String(order["product_id"]) == String(runner.batch.get("product_id", "")):
+			min_quality = OrderEvaluator.effective_min_quality(int(order["min_quality"]), runner.difficulty_shift, int(runner._rule("upgrade_shift.min_quality_bonus", 5)))
+	var good := q >= min_quality
+	reaction.show_phase("ГОТОВО" if good else "БРАК", reaction_color, maxf(0.2, reaction_fill), false, not good)
 	info.text = "Партия «%s» готова. Качество: %d%%. Отправьте пневмопочтой." % [product.get("name", "?"), q]
 	info.add_theme_color_override("font_color", UITheme.TERMINAL_GREEN)
 	_set_chamber_status("ЦИКЛ ЗАВЕРШЁН", UITheme.TERMINAL_GREEN)

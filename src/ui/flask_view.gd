@@ -7,6 +7,17 @@ var level := 0.0          # 0..1 доля от максимума
 var liquid := Color(0, 0, 0, 0)
 var counter_text := ""
 var _label: Label
+var pour_color := Color.WHITE
+var pour_left := 0.0
+
+func animate_pour(color: Color) -> void:
+	pour_color = color
+	pour_left = 0.65
+
+func _process(delta: float) -> void:
+	if pour_left > 0:
+		pour_left = maxf(0, pour_left - delta)
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -39,6 +50,11 @@ func set_counter(text: String) -> void:
 func _draw() -> void:
 	var origin := ((size - Vector2(168, 232)) * 0.5).floor() - Vector2(0, 6)
 	draw_vessel(self, origin, 4.0, level, liquid)
+	if pour_left > 0:
+		var mouth := origin + Vector2(84, 8)
+		draw_rect(Rect2(mouth - Vector2(3, 42), Vector2(6, 65)), pour_color)
+		for i: int in 3:
+			draw_rect(Rect2(mouth + Vector2(-10 + i * 9, 24 + fmod(pour_left * 80 + i * 11, 18)), Vector2(4, 4)), pour_color.lightened(0.2))
 
 
 ## Shared pixel silhouette for the bench and the mixing overlay.

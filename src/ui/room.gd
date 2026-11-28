@@ -18,6 +18,7 @@ var upgrade: UpgradeOverlay
 var final_card: FinalOverlay
 var tutorial: TutorialDriver
 var zones: Dictionary = {}  # zone_id -> ZoneButton
+var flask_amount: Label
 
 var pending_summary: Dictionary = {}
 var summary_shown := false
@@ -50,6 +51,14 @@ func _ready() -> void:
 	add_child(ui)
 	_build_zones()
 	_build_overlays()
+	flask_amount = Label.new()
+	flask_amount.position = Vector2(438, 540)
+	flask_amount.add_theme_font_size_override("font_size", 18)
+	flask_amount.add_theme_constant_override("outline_size", 5)
+	flask_amount.add_theme_color_override("font_outline_color", UITheme.ROOM_BG)
+	flask_amount.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(flask_amount)
+	ui.move_child(flask_amount, 0)
 	if GameState.campaign_finished():
 		final_card.show_card()
 	elif GameState.pending_upgrade:
@@ -84,7 +93,7 @@ func _maybe_tutorial() -> bool:
 	var steps: Array = tut.get("steps", [])
 	if (steps as Array).is_empty():
 		return false
-	tutorial.start(steps, zones, dialogue)
+	tutorial.start(steps, self)
 	return tutorial.active
 
 
@@ -103,6 +112,7 @@ func _build_overlays() -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.show_hint(DEFAULT_HINT)
 	hud.end_shift_requested.connect(_end_shift_early)
+	hud.tutorial_requested.connect(_maybe_tutorial)
 	dialogue = DialogueBox.new()
 	dialogue.name = "Dialogue"
 	dialogue.anchor_left = 0.5
@@ -118,10 +128,8 @@ func _build_overlays() -> void:
 		hud._hint.visible = not dialogue.visible and not hud._hint_label.text.is_empty())
 	book = (load("res://scenes/book.tscn") as PackedScene).instantiate() as BookOverlay
 	ui.add_child(book)
-	book.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
 	board = (load("res://scenes/board.tscn") as PackedScene).instantiate() as BoardOverlay
 	ui.add_child(board)
-	board.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
 	terminal = (load("res://scenes/terminal.tscn") as PackedScene).instantiate() as TerminalOverlay
 	ui.add_child(terminal)
 	mixing = (load("res://scenes/mixing.tscn") as PackedScene).instantiate() as MixingOverlay
@@ -150,19 +158,14 @@ func _build_overlays() -> void:
 	EventBus.order_accepted.connect(func(_id: String) -> void:
 		hud.refresh(runner)
 		tutorial.notify("order_taken"))
-	EventBus.reagent_poured.connect(func(_id: String, _ml: float) -> void: tutorial.notify("mix_started"))
-	EventBus.run_started.connect(func(_pid: String, _vessel: String) -> void: tutorial.notify("run_started"))
 	EventBus.time_spent.connect(func(_m: float) -> void: _after_action())
 	EventBus.order_closed.connect(func(_id: String, _ok: bool, _q: int) -> void: _after_action())
-	EventBus.run_finished.connect(func(_pid: String, _q: int) -> void:
-		tutorial.notify("run_finished")
-		_after_action())
+	EventBus.run_finished.connect(func(_pid: String, _q: int) -> void: _after_action())
 	EventBus.batch_sent.connect(_on_batch_sent)
 
 
 ## Свист и капсула, убегающая по трубе пневмопочты вверх.
 func _on_batch_sent(_order_id: String, _free_run: bool) -> void:
-	tutorial.notify("batch_sent")
 	AudioBus.play("pneumo", -6.0)
 	var capsule := ColorRect.new()
 	capsule.size = Vector2(16, 12)
@@ -178,8 +181,7 @@ func _on_batch_sent(_order_id: String, _free_run: bool) -> void:
 
 # --- Зоны ---
 func _build_zones() -> void:
-	_add_zone("table", "РАБОЧИЙ СТОЛ", PackedVector2Array([Vector2(232, 504), Vector2(1069, 504),
-		Vector2(1220, 593), Vector2(1220, 623), Vector2(59, 623), Vector2(59, 593)]))
+	_add_zone("table", "КОЛБА · СМЕШИВАНИЕ", _rect_points(Vector2(452, 374), Vector2(528, 501)))
 	_add_zone("book", "СПРАВОЧНИК", PackedVector2Array([Vector2(199, 538), Vector2(287, 538),
 		Vector2(256, 582), Vector2(143, 582)]))
 	_add_zone("door", "ДВЕРЬ", _rect_points(Vector2(1208, 195), Vector2(1280, 623)))
@@ -189,10 +191,6 @@ func _build_zones() -> void:
 	_add_zone("pneumo", "ПНЕВМОПОЧТА", _rect_points(Vector2(765, 439), Vector2(895, 529)))
 	_add_zone("board", "ДОСКА СОСТАВОВ", _rect_points(Vector2(550, 218), Vector2(818, 365)))
 	_add_zone("autoclave", "АВТОКЛАВ", _rect_points(Vector2(0, 239), Vector2(190, 447)))
-	_add_zone("table", "РЕАГЕНТЫ", _rect_points(Vector2(227, 208), Vector2(523, 312)), false)
-	_add_zone("table", "КОЛБЫ С РЕАГЕНТАМИ", _rect_points(Vector2(240, 362), Vector2(428, 430)), false)
-	_add_zone("table", "КОЛБА НА ПОДСТАВКЕ", _rect_points(Vector2(452, 374), Vector2(528, 501)), false)
-	_add_zone("table", "МЕРНАЯ КОЛБА", _rect_points(Vector2(686, 467), Vector2(734, 540)), false)
 	_add_zone("book", "МИКРОСКОП", _rect_points(Vector2(447, 321), Vector2(518, 374)), false)
 	_add_zone("board", "ТАБЛИЦА СОСТАВОВ", _rect_points(Vector2(838, 230), Vector2(923, 347)), false)
 
@@ -221,8 +219,6 @@ func _on_zone_hover(id: String, hovered: bool) -> void:
 
 func _on_zone_clicked(id: String) -> void:
 	AudioBus.play("click")
-	tutorial.notify("click")
-	tutorial.notify("recipe" if id in ["book", "board"] else id)
 	match id:
 		"book":
 			_open_book()
@@ -316,6 +312,7 @@ func _pneumo() -> void:
 # --- Жизненный цикл дня ---
 func _after_action() -> void:
 	hud.refresh(runner)
+	_refresh_flask()
 	if runner.is_day_over() and not summary_shown:
 		_show_summary()
 
@@ -362,14 +359,25 @@ func _refresh_all() -> void:
 	if runner == null:
 		return
 	hud.refresh(runner)
+	_refresh_flask()
 	var locked := runner.reactor_locked()
 	zones["microreactor"].set_disabled(locked, "МИКРОРЕАКТОР (НА ПРОФИЛАКТИКЕ)" if locked else "МИКРОРЕАКТОР")
+
+
+func _refresh_flask() -> void:
+	var amount := runner.flask.total_ml()
+	art.set_mixture(amount, runner.flask.color(DB.reagents))
+	flask_amount.text = "%.1f / 100 мл" % amount
+
+
+func _process(_delta: float) -> void:
+	if runner != null and flask_amount != null:
+		_refresh_flask()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		hud.show_hint(DEFAULT_HINT)
-		# Клик мимо зон: докрутить/закрыть реплику диалога, двинуть туториал
+		# Клик мимо зон: докрутить или закрыть обычную реплику диалога.
 		if dialogue.consume_click():
-			tutorial.notify("click")
 			get_viewport().set_input_as_handled()

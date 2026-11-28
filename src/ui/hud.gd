@@ -3,6 +3,7 @@ class_name HUD
 extends Control
 
 signal end_shift_requested
+signal tutorial_requested
 
 var _day_time: Label
 var _rep: Label
@@ -11,6 +12,7 @@ var _order: Label
 var _hint: PanelContainer
 var _hint_label: Label
 var end_shift_btn: Button
+var tutorial_btn: Button
 
 
 func _ready() -> void:
@@ -49,6 +51,12 @@ func _ready() -> void:
 	_order.custom_minimum_size.x = 180
 	_order.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_order)
+	tutorial_btn = Button.new()
+	tutorial_btn.text = "?"
+	tutorial_btn.tooltip_text = "Повторить обучение первого заказа"
+	tutorial_btn.custom_minimum_size.x = 36
+	tutorial_btn.pressed.connect(func() -> void: tutorial_requested.emit())
+	row.add_child(tutorial_btn)
 	end_shift_btn = Button.new()
 	end_shift_btn.text = "Закончить смену"
 	end_shift_btn.flat = true
@@ -103,6 +111,7 @@ func refresh(runner: DayRunner) -> void:
 	_order.tooltip_text = _order.text
 	# Смену можно закончить досрочно, если всё взятое закрыто и приборы свободны
 	end_shift_btn.visible = not runner.is_day_over()
+	tutorial_btn.visible = runner.day == 1 and not runner.is_day_over()
 
 
 func _order_text(runner: DayRunner) -> String:

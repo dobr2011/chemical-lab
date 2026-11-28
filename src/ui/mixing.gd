@@ -250,6 +250,8 @@ func _confirm_pour() -> void:
 	jitter_override = NAN
 	var requested := _pending_ml + delta_ml
 	var actual := runner.pour_ml(_pending_reagent, requested)
+	if actual > 0:
+		flask_view.animate_pour(UITheme.reagent_color(DB.get_reagent(_pending_reagent)))
 	AudioBus.play("pour", -4.0)
 	EventBus.reagent_poured.emit(_pending_reagent, actual)
 	EventBus.time_spent.emit(runner.minute)
