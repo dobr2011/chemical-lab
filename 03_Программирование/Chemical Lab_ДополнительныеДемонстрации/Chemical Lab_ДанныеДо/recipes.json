@@ -1,0 +1,23 @@
+[
+  {"product_id":"p_luminal3","variant":"main",
+   "steps":[{"reagent":"r_gydrolit","ml":40},{"reagent":"r_lumenit","ml":15},{"reagent":"r_neitrozin","ml":10}],
+   "mark_note":"Не перегревать. Пахнет понедельником."},
+  {"product_id":"p_germetik_p","variant":"main",
+   "steps":[{"reagent":"r_ferrogel","ml":30},{"reagent":"r_neitrozin","ml":20},{"reagent":"r_termol","ml":10}],
+   "mark_note":"Термоль влить последним, иначе будет брызгать. Проверено дважды."},
+  {"product_id":"p_frost7","variant":"main",
+   "steps":[{"reagent":"r_kriolit","ml":35},{"reagent":"r_osnova0","ml":20},{"reagent":"r_neitrozin","ml":5}],
+   "mark_note":"Криолит всегда льют первым. Он не любит, когда ждут."},
+  {"product_id":"p_kataliz_m","variant":"main",
+   "steps":[{"reagent":"r_termol","ml":25},{"reagent":"r_oksitin","ml":20.6},{"reagent":"r_ksantin","ml":24.4}],
+   "mark_note":"Классическая ветка на Окситине. Дозировать честно, дроби не пугаться."},
+  {"product_id":"p_kataliz_m","variant":"alt",
+   "steps":[{"reagent":"r_termol","ml":25},{"reagent":"r_acidol","ml":15},{"reagent":"r_ksantin","ml":10}],
+   "mark_note":"Ветка без Окситина: Ацидол вместо него. Точка та же, объём меньше. Если Окситин мутный — только так."},
+  {"product_id":"p_polish","variant":"main",
+   "steps":[{"reagent":"r_ksantin","ml":25},{"reagent":"r_lumenit","ml":15},{"reagent":"r_osnova0","ml":20}],
+   "mark_note":"Полироль любит осторожность. И нарядные этикетки."},
+  {"product_id":"p_omega","variant":"main",
+   "steps":[{"reagent":"r_oksitin","ml":20},{"reagent":"r_gydrolit","ml":25},{"reagent":"r_kriolit","ml":10},{"reagent":"r_lumenit","ml":15}],
+   "mark_note":"Сначала автоклав, потом доводка в микрореакторе. Не наоборот. Директор не объяснит, почему — просто не наоборот."}
+]

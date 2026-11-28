@@ -1,0 +1,21 @@
+{
+  "day": 1,
+  "orders": [
+    {
+      "id": "d1_o1",
+      "client": "ООО «АгроТара»",
+      "product_id": "p_luminal3",
+      "qty": 1,
+      "min_quality": 60,
+      "reward": 120
+    },
+    {
+      "id": "d1_buffer7",
+      "client": "АНО «Наука Впрок»",
+      "product_id": "p_buffer7",
+      "qty": 1,
+      "min_quality": 60,
+      "reward": 180
+    }
+  ]
+}
