@@ -84,7 +84,7 @@ func _maybe_tutorial() -> bool:
 	var steps: Array = tut.get("steps", [])
 	if (steps as Array).is_empty():
 		return false
-	tutorial.start(steps, zones, dialogue)
+	tutorial.start(steps, self)
 	return tutorial.active
 
 
@@ -103,6 +103,7 @@ func _build_overlays() -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.show_hint(DEFAULT_HINT)
 	hud.end_shift_requested.connect(_end_shift_early)
+	hud.tutorial_requested.connect(_maybe_tutorial)
 	dialogue = DialogueBox.new()
 	dialogue.name = "Dialogue"
 	dialogue.anchor_left = 0.5
@@ -118,10 +119,8 @@ func _build_overlays() -> void:
 		hud._hint.visible = not dialogue.visible and not hud._hint_label.text.is_empty())
 	book = (load("res://scenes/book.tscn") as PackedScene).instantiate() as BookOverlay
 	ui.add_child(book)
-	book.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
 	board = (load("res://scenes/board.tscn") as PackedScene).instantiate() as BoardOverlay
 	ui.add_child(board)
-	board.closed.connect(func() -> void: tutorial.notify("recipe_closed"))
 	terminal = (load("res://scenes/terminal.tscn") as PackedScene).instantiate() as TerminalOverlay
 	ui.add_child(terminal)
 	mixing = (load("res://scenes/mixing.tscn") as PackedScene).instantiate() as MixingOverlay
@@ -150,19 +149,14 @@ func _build_overlays() -> void:
 	EventBus.order_accepted.connect(func(_id: String) -> void:
 		hud.refresh(runner)
 		tutorial.notify("order_taken"))
-	EventBus.reagent_poured.connect(func(_id: String, _ml: float) -> void: tutorial.notify("mix_started"))
-	EventBus.run_started.connect(func(_pid: String, _vessel: String) -> void: tutorial.notify("run_started"))
 	EventBus.time_spent.connect(func(_m: float) -> void: _after_action())
 	EventBus.order_closed.connect(func(_id: String, _ok: bool, _q: int) -> void: _after_action())
-	EventBus.run_finished.connect(func(_pid: String, _q: int) -> void:
-		tutorial.notify("run_finished")
-		_after_action())
+	EventBus.run_finished.connect(func(_pid: String, _q: int) -> void: _after_action())
 	EventBus.batch_sent.connect(_on_batch_sent)
 
 
 ## Свист и капсула, убегающая по трубе пневмопочты вверх.
 func _on_batch_sent(_order_id: String, _free_run: bool) -> void:
-	tutorial.notify("batch_sent")
 	AudioBus.play("pneumo", -6.0)
 	var capsule := ColorRect.new()
 	capsule.size = Vector2(16, 12)
@@ -221,8 +215,6 @@ func _on_zone_hover(id: String, hovered: bool) -> void:
 
 func _on_zone_clicked(id: String) -> void:
 	AudioBus.play("click")
-	tutorial.notify("click")
-	tutorial.notify("recipe" if id in ["book", "board"] else id)
 	match id:
 		"book":
 			_open_book()
@@ -369,7 +361,6 @@ func _refresh_all() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		hud.show_hint(DEFAULT_HINT)
-		# Клик мимо зон: докрутить/закрыть реплику диалога, двинуть туториал
+		# Клик мимо зон: докрутить или закрыть обычную реплику диалога.
 		if dialogue.consume_click():
-			tutorial.notify("click")
 			get_viewport().set_input_as_handled()

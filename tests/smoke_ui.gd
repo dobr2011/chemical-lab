@@ -40,7 +40,7 @@ func _run() -> void:
 	check(room.runner != null, "runner создан (автолоады работают)")
 	check(room.zones.size() == 9, "9 зон комнаты, включая доску составов (%d)" % room.zones.size())
 	check(room.hud != null and room.dialogue != null, "HUD и диалог построены")
-	check(room.dialogue.visible, "приветствие дня показано")
+	check(room.tutorial.active and room.tutorial.card.visible, "обучение первого дня показано")
 
 	# Диалог: клики сквозь окно, продвижение любым кликом
 	check(room.dialogue.mouse_filter == Control.MOUSE_FILTER_IGNORE, "диалог не блокирует клики")
@@ -246,7 +246,7 @@ func _run() -> void:
 	room.start_day()  # рестарт до дня 1 для проверки туториала не нужен — проверяем структуру
 	var tut_steps: Array = DB.tutorial.get("steps", [])
 	check(tut_steps.size() >= 10, "в туториале ≥10 шагов (%d)" % tut_steps.size())
-	check(String(tut_steps[0]["until"]) == "click", "первый шаг ждёт клика")
+	check(String(tut_steps[0]["until"]) == "begin", "первый шаг ждёт явного начала обучения")
 	check(String(tut_steps[2]["until"]) == "order_taken", "третий шаг ждёт принятия заказа")
 
 	# SFX: процедурные звуки загружены и играют без падений
