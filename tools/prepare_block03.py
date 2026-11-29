@@ -11,8 +11,8 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = ROOT / 'dist' / 'block03-work'
-OUT = ROOT / '03_Программирование'
+WORK = Path(os.environ.get('BLOCK03_WORK', str(ROOT / 'dist' / 'block03-work')))
+OUT = Path(os.environ.get('BLOCK03_OUT', str(ROOT / '03_Программирование')))
 PREFIX = 'Chemical Lab_56627_'
 EXTRA = OUT / (PREFIX + 'ДополнительныеДемонстрации')
 GODOT = Path(os.environ.get('BLOCK03_GODOT', str(Path.home() / 'AppData/Local/Programs/Godot/4.7.2/Godot_v4.7.2-stable_win64_console.exe')))
