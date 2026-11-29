@@ -189,10 +189,10 @@ func _sync_progress() -> void:
 		_go_to("recipe")
 	elif waiting == "terminal" and room.terminal.visible:
 		_advance()
-	elif waiting == "recipe" and (room.book.visible or room.board.visible):
+	elif waiting == "recipe" and room.compositions.visible:
 		_recipe_seen = true
 		_advance()
-	elif waiting == "recipe_closed" and _recipe_seen and not room.book.visible and not room.board.visible:
+	elif waiting == "recipe_closed" and _recipe_seen and not room.compositions.visible:
 		_advance()
 	elif waiting == "table" and room.mixing.visible:
 		_advance()
@@ -214,7 +214,7 @@ func _process(delta: float) -> void:
 
 
 func _open_overlay() -> OverlayPanel:
-	for overlay: OverlayPanel in [room.mixing, room.reactor, room.terminal, room.book, room.board]:
+	for overlay: OverlayPanel in [room.mixing, room.reactor, room.terminal, room.book, room.board, room.compositions]:
 		if overlay.visible:
 			return overlay
 	return null

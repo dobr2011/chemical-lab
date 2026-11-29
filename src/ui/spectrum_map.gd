@@ -16,8 +16,11 @@ var target_ring_pulse := 0.0  # 1.0 — пульс при попадании в 
 var _reagents: Dictionary = {}
 
 
-func _ready() -> void:
+func _init() -> void:
 	custom_minimum_size = Vector2(260, 220)
+
+
+func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = false
 

@@ -15,6 +15,7 @@ func _run() -> void:
 		push_error("Run with tools/playthrough.ps1 to isolate save data")
 		get_tree().quit(2)
 		return
+	seed(3103)
 	out = OS.get_environment("CHEM_LAB_MEDIA")
 	rendered = DisplayServer.get_name() != "headless"
 	movie = not Engine.get_write_movie_path().is_empty()
@@ -41,6 +42,9 @@ func _run() -> void:
 	await button(room.book, "›")
 	await snap("03-book")
 	await button(room.book, "✕")
+	await click(room.zones["compositions"])
+	await snap("03-compositions")
+	await button(room.compositions, "✕")
 	await click(room.zones["board"])
 	await draw_chalk()
 	await snap("04-board")

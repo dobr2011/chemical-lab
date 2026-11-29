@@ -38,7 +38,7 @@ func _run() -> void:
 	await get_tree().process_frame
 
 	check(room.runner != null, "runner создан (автолоады работают)")
-	check(room.zones.size() == 9, "9 зон комнаты, включая доску составов (%d)" % room.zones.size())
+	check(room.zones.size() == 7, "7 зон комнаты, включая отдельные доску и таблицу (%d)" % room.zones.size())
 	check(room.hud != null and room.dialogue != null, "HUD и диалог построены")
 	check(room.tutorial.active and room.tutorial.card.visible, "обучение первого дня показано")
 	# Без заказа подпись «Свободная смесь» не должна растягивать окно по буквам.
@@ -65,11 +65,15 @@ func _run() -> void:
 	room.terminal.close_panel()
 	check(not room.terminal.visible, "терминал закрылся кнопкой [x]")
 
-	# Доска составов: рецепты продуктов, чтение −3 мин
+	# Таблица составов: рецепты продуктов, чтение −3 мин
 	var tb := room.runner.minute
+	room._on_zone_clicked("compositions")
+	check(room.compositions.visible, "таблица составов открылась кликом")
+	check(absf(room.runner.minute - tb - 3.0) < 0.01, "чтение таблицы −3 мин (%s)" % str(room.runner.minute - tb))
+	room.compositions.close_panel()
 	room._on_zone_clicked("board")
-	check(room.board.visible, "доска составов открылась кликом")
-	check(absf(room.runner.minute - tb - 3.0) < 0.01, "взгляд на доску −3 мин (%s)" % str(room.runner.minute - tb))
+	check(room.board.visible, "доска для заметок открылась кликом")
+	check(absf(room.runner.minute - tb - 3.0) < 0.01, "рисование не списывает время чтения")
 	room.board.close_panel()
 	check(not room.board.visible, "доска закрылась")
 
@@ -87,20 +91,17 @@ func _run() -> void:
 	room.book.close_panel()
 	check(not room.book.visible, "книга закрылась")
 
-	# Дверь и окно — диалоги
-	room._on_zone_clicked("door")
-	check(room.dialogue.visible, "записка у двери показана")
-	room.dialogue.visible = false
-	room._on_zone_clicked("window")
-	check(room.dialogue.visible, "реплика у окна показана")
-	room.dialogue.visible = false
+	# Декоративные предметы не открывают диалоги и другие интерфейсы.
+	for id: String in ["door", "window", "pneumo"]:
+		room._on_zone_clicked(id)
+		check(not room.dialogue.visible, id + ": нет реакции на клик")
 
 	# Приборы без смеси — отказ с репликой
 	room._on_zone_clicked("microreactor")
 	check(room.dialogue.visible, "микрореактор без смеси даёт подсказку")
 	room.dialogue.visible = false
-	room._on_zone_clicked("pneumo")
-	check(room.dialogue.visible, "пневмопочта без партии даёт подсказку")
+	room._on_zone_clicked("autoclave")
+	check(room.dialogue.visible and not room.reactor.visible, "автоклав без смеси даёт подсказку")
 	room.dialogue.visible = false
 
 	# HUD показывает заказ
@@ -306,6 +307,7 @@ func _run() -> void:
 	add_child(menu)
 	check(menu.get_child_count() >= 3, "меню построено (фон, тексты, кнопки)")
 	menu.queue_free()
+	room.queue_free()
 
 	print("=== UI smoke: %d проверок, %d ошибок ===" % [checks, failures])
 	AudioBus.stop_all_loops()
