@@ -220,6 +220,11 @@ func _show_launch() -> void:
 		var chain := OrderEvaluator.vessel_chain(product)
 		if chain.is_empty() or chain[0] != chosen_vessel:
 			continue
+		var ceiling := OrderEvaluator.run_quality(runner.mix_quality(pid), 1.0, runner._rule("quality.w1", 0.7), runner._rule("quality.w2", 0.3))
+		var needed := OrderEvaluator.effective_min_quality(int(o["min_quality"]), runner.difficulty_shift, int(runner._rule("upgrade_shift.min_quality_bonus", 5)))
+		if not runner.flask.is_empty() and ceiling < needed:
+			info.text = "Состав неточен: даже идеальный нагрев даст не больше %d%%, а нужно %d%%. Вернитесь к колбе и исправьте смесь." % [ceiling, needed]
+			info.add_theme_color_override("font_color", UITheme.DANGER)
 		var btn := Button.new()
 		btn.text = "[ ЗАПУСК ЦИКЛА: %s ]" % product.get("name", "?") if _chamber.visible else "[ ЗАПУСК: %s ]" % product.get("name", "?")
 		btn.flat = false

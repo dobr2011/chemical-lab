@@ -137,7 +137,7 @@ func _run() -> void:
 	room.mixing._confirm_pour()
 	check(absf(room.runner.flask.amount_of("r_lumenit") - 15.0) < 0.05, "Люменит 15 мл по рецепту (%s)" % str(room.runner.flask.amount_of("r_lumenit")))
 	check(absf(room.runner.flask.amount_of("r_neitrozin") - 10.0) < 0.05, "Нейтрозин 10 мл по рецепту (%s)" % str(room.runner.flask.amount_of("r_neitrozin")))
-	check(room.mixing.q1_label.text.contains("Чистота"), "q1 виден (%s)" % room.mixing.q1_label.text)
+	check(room.mixing.q1_label.text.contains("100%") and room.mixing.q1_label.text.contains("итог"), "точность и прогноз качества видны (%s)" % room.mixing.q1_label.text)
 	check(room.mixing.trail.size() >= 3, "тропинка на карте спектра рисуется (%d)" % room.mixing.trail.size())
 	# Отрицательная дрожь: налито меньше запрошенного
 	room.mixing._open_pour_dialog("r_neitrozin")

@@ -91,6 +91,8 @@ func start(p_steps: Array, p_room: Node) -> void:
 
 func stop() -> void:
 	active = false
+	if is_instance_valid(room) and is_instance_valid(room.mixing):
+		room.mixing.set_tutorial_mode(false)
 	target = null
 	_set_zone(null)
 	if card != null:
@@ -239,6 +241,8 @@ func _refresh() -> void:
 	action_button.text = "Начать обучение" if waiting == "begin" else "Понятно, спасибо!"
 	skip_button.visible = waiting != "complete"
 	var overlay := _open_overlay()
+	if overlay != null and waiting == "begin":
+		action_button.hide()
 	target = room.zones.get(String(steps[idx].get("focus", "")), null) as Control
 	match waiting:
 		"order_taken":
@@ -343,15 +347,20 @@ func _place_card(overlay: OverlayPanel) -> void:
 	var width := 570.0
 	var pos := Vector2(24, 60)
 	if overlay == room.mixing:
-		width = 310.0 if room.mixing._pour_dim.visible else 600.0
-		pos = Vector2(18, 60) if room.mixing._pour_dim.visible else Vector2(98, 562)
+		if room.mixing._pour_dim.visible:
+			width = 310.0
+			pos = Vector2(18, 60)
+		else:
+			parent = room.mixing.body
+			width = 0
 	elif overlay != null:
 		parent = overlay.body
 		width = 0
+	room.mixing.set_tutorial_mode(parent == room.mixing.body)
 	if card.get_parent() != parent:
 		card.reparent(parent, false)
 		if parent is VBoxContainer:
-			parent.move_child(card, 1)
+			parent.move_child(card, parent.get_child_count() - 2 if parent == room.mixing.body else 1)
 	if parent == self:
 		card.custom_minimum_size = Vector2(width, 0)
 		card.size = Vector2(width, 0)

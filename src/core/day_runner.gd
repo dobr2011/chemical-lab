@@ -314,7 +314,7 @@ func close_batch() -> Dictionary:
 				failed_orders += 1
 				rep_delta = int(_rule("reputation.fail_order", -20))
 			reputation += rep_delta
-			log.append({"text": "%s: %s — качество %d%% (нужно ≥%d)" % [String(o["client"]), String(o["id"]), quality, minq], "kind": "ok" if passed else "fail", "order_id": String(o["id"]), "passed": passed, "quality": quality})
+			log.append({"text": "%s: %s — качество %d%% (нужно ≥%d)" % [String(o["client"]), String(products.get(pid, {}).get("name", pid)), quality, minq], "kind": "ok" if passed else "fail", "order_id": String(o["id"]), "passed": passed, "quality": quality})
 			if passed and quality >= int(_rule("quality.bonus_threshold", 95.0)):
 				log.append({"text": "Премия за безупречное качество: +%.0f ₽" % (float(o["reward"]) * float(o["qty"]) * float(_rule("quality.bonus_mult", 0.25))), "kind": "bonus"})
 			var res := {"ok": true, "order_id": String(o["id"]), "passed": passed, "quality": quality, "rep_delta": rep_delta, "min_quality": minq, "reward": money - paid_before, "free": false}

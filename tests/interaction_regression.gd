@@ -186,6 +186,11 @@ func _run() -> void:
 		room._on_summary_continue()
 		await settle()
 		check(room.runner.day == day, "пропуск незавершённой смены ведёт в день %d" % day)
+		room.terminal._refresh()
+		if day == 3:
+			check(room.terminal._briefing.visible and "профилактик" in room.terminal._briefing.text, "терминал предупреждает о профилактике")
+		if day == 4:
+			check(room.terminal._briefing.visible and "мутная" in room.terminal._briefing.text, "терминал предупреждает о мутном реагенте")
 		room._open_table()
 		await settle()
 		check(room.mixing.panel.size.is_equal_approx(initial_size), "день %d: размер смешивания стабилен без заказа" % day)

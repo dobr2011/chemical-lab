@@ -123,6 +123,9 @@ func _order_text(runner: DayRunner) -> String:
 		var product := DB.get_product(String(o["product_id"]))
 		if not product.is_empty():
 			return "ЗАКАЗ: %s ×%d (кач. ≥%d)" % [product["name"], int(o["qty"]), int(o["min_quality"])]
+	for order: Dictionary in runner.orders:
+		if String(order.get("status", "")) == "failed":
+			return "ЕСТЬ БРАК — повторите заказ в терминале"
 	return "ЗАКАЗ: возьмите на терминале" if runner.offered_count() > 0 else "Заявки смены обработаны"
 
 

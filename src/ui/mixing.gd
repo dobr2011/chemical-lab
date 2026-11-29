@@ -27,6 +27,8 @@ var status: Label
 var target_row: HBoxContainer
 var alt_label: Label
 var autodoser_btn: Button
+var _last_closed_orders := -1
+var _tutorial_mode := false
 
 
 func _init() -> void:
@@ -370,6 +372,10 @@ func set_runner(p_runner: DayRunner) -> void:
 		map.target_ring_pulse = 0.0
 		for id: String in _bottle_by_id:
 			(_bottle_by_id[id] as BottleButton).setup(id, DB.get_reagent(id), float(p_runner.stocks[id]), p_runner.is_contaminated(id))
+	if runner != p_runner or _last_closed_orders != p_runner.closed_orders or p_runner.flask.is_empty():
+		status.text = ""
+		trail.clear()
+	_last_closed_orders = p_runner.closed_orders
 	runner = p_runner
 	_update_all()
 	_place_panel()
@@ -378,6 +384,16 @@ func set_runner(p_runner: DayRunner) -> void:
 func close_panel() -> void:
 	_close_pour_dialog()
 	super.close_panel()
+
+
+func set_tutorial_mode(enabled: bool) -> void:
+	if _tutorial_mode == enabled:
+		return
+	_tutorial_mode = enabled
+	flask_view.custom_minimum_size.y = 180 if enabled else 280
+	(status.get_parent() as Control).custom_minimum_size.y = 44 if enabled else 88
+	map.custom_minimum_size.y = 120 if enabled else 204
+	(alt_label.get_parent() as Control).custom_minimum_size.y = 50 if enabled else 90
 
 
 func _selected_recipe() -> Dictionary:
@@ -450,6 +466,7 @@ func _rebuild_targets() -> void:
 		btn.add_theme_color_override("font_color", UITheme.ACCENT if is_sel else UITheme.TEXT_WARM)
 		btn.pressed.connect(func() -> void:
 			selected_product_id = pid
+			status.text = ""
 			trail.clear()
 			_update_all()
 			AudioBus.play("click")
@@ -491,7 +508,10 @@ func _update_q1() -> void:
 		q1_label.text = "Колба пуста." if runner.flask.is_empty() else "Выберите заказ в терминале."
 		return
 	var q1 := runner.mix_quality(selected_product_id)
-	q1_label.text = "Чистота смеси: %d%%\nОкно режима: %s" % [int(round(q1 * 100.0)), "широкое" if q1 > 0.75 else ("обычное" if q1 > 0.4 else "узкое")]
+	var ceiling := OrderEvaluator.run_quality(q1, 1.0, runner._rule("quality.w1", 0.7), runner._rule("quality.w2", 0.3))
+	q1_label.add_theme_font_size_override("font_size", 22)
+	q1_label.text = "Смесь %d%% · итог до %d%%\nОкно: %s" % [roundi(q1 * 100), ceiling, "широкое" if q1 > 0.75 else ("обычное" if q1 > 0.4 else "узкое")]
+	q1_label.tooltip_text = "Максимальное качество при идеальной работе прибора. Итог зависит от точности состава и времени в зелёной зоне."
 
 
 func _update_target_info() -> void:

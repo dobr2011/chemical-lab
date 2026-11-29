@@ -48,10 +48,11 @@ func set_counter(text: String) -> void:
 
 
 func _draw() -> void:
-	var origin := ((size - Vector2(168, 232)) * 0.5).floor() - Vector2(0, 6)
-	draw_vessel(self, origin, 4.0, level, liquid)
+	var px := minf(4.0, maxf(1.0, (size.y - 28.0) / 58.0))
+	var origin := ((size - Vector2(42, 58) * px) * 0.5).floor() - Vector2(0, 6)
+	draw_vessel(self, origin, px, level, liquid)
 	if pour_left > 0:
-		var mouth := origin + Vector2(84, 8)
+		var mouth := origin + Vector2(21, 2) * px
 		draw_rect(Rect2(mouth - Vector2(3, 42), Vector2(6, 65)), pour_color)
 		for i: int in 3:
 			draw_rect(Rect2(mouth + Vector2(-10 + i * 9, 24 + fmod(pour_left * 80 + i * 11, 18)), Vector2(4, 4)), pour_color.lightened(0.2))

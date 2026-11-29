@@ -5,6 +5,7 @@ extends OverlayPanel
 
 var runner: DayRunner = null
 var _list: VBoxContainer
+var _briefing: Label
 
 
 func _init() -> void:
@@ -19,6 +20,7 @@ func set_runner(p_runner: DayRunner) -> void:
 func _build_body(root: VBoxContainer) -> void:
 	add_header(root, "ТЕРМИНАЛ ЗАКАЗОВ")
 	add_label(root, "Утренние заявки. Каждая непринятая заявка к концу смены стоит 5 репутации.", UITheme.FONT_SIZE_SMALL, UITheme.MUTED)
+	_briefing = add_label(root, "", UITheme.FONT_SIZE_SMALL, UITheme.ACCENT)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -35,6 +37,12 @@ func _refresh() -> void:
 		c.queue_free()
 	if runner == null:
 		return
+	var notes: Array[String] = []
+	for event: Dictionary in runner.day_events:
+		if not String(event.get("text", "")).is_empty():
+			notes.append(String(event["text"]))
+	_briefing.text = "УСЛОВИЯ СМЕНЫ\n" + "\n".join(notes)
+	_briefing.visible = not notes.is_empty()
 	if runner.orders.is_empty():
 		add_label(_list, "На эту смену заявок нет.", UITheme.FONT_SIZE, UITheme.MUTED)
 		return
